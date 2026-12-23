@@ -9,6 +9,7 @@ import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.modifiers.*
 import com.varabyte.kobweb.compose.ui.toAttrs
 import com.varabyte.kobweb.core.Page
+import com.varabyte.kobweb.navigation.BasePath
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.toModifier
 import org.jetbrains.compose.web.css.*
@@ -83,7 +84,7 @@ fun AboutPage() {
 @Composable
 private fun IdentityCard(version: String) {
     Section(surface().display(DisplayStyle.Flex).alignItems(AlignItems.Center).gap(16.px).innerPadding(16, 16).toAttrs()) {
-        Picture("/app_icon.png", 56)
+        Picture(BasePath.prependTo("/app_icon.png"), 56)
         Div(Modifier.display(DisplayStyle.Flex).flexDirection(FlexDirection.Column).gap(2.px).flex(1, 1, 0.px).minWidth(0.px).toAttrs()) {
             KomiText(stringResource(Texts.tweaks_app_info_app_name), role = TextRole.SectionTitle, tag = "h2")
             KomiText(version.ifBlank { "—" }, role = TextRole.Mono, color = Palette.OnSurfaceVariant.value())

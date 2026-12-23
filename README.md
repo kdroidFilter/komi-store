@@ -1,3 +1,12 @@
+> **Unofficial fork.** The branch `kobweb` adds the app as a website, in Compose HTML with [Kobweb](https://kobweb.varabyte.com/),
+> over the view models of the original: **https://kdroidfilter.github.io/komi-store/**. The app, its name and its design belong to
+> [its authors](https://github.com/komi-store/komi-store).
+>
+> The app's server answers its own addresses only, so this demo shows a recording of its answers (home, charts, a few
+> repositories); the rest is asked to GitHub, live. Run it: `./gradlew :site:kobwebStart`, then http://localhost:8503.
+> Export it under a path: `basePath: "komi-store"` under `site:` in `site/.kobweb/conf.yaml`, `:site:kobwebExport`, then
+> `node site/demo.mjs FIXTURES`.
+
 <div align="center">
   <br/>
   <img src="media-resources/app_icon.png" width="200" alt="Komi Store app icon" />

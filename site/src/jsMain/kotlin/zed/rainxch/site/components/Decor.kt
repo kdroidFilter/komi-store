@@ -13,6 +13,7 @@ import com.varabyte.kobweb.compose.ui.modifiers.setVariable
 import com.varabyte.kobweb.compose.ui.modifiers.size
 import com.varabyte.kobweb.compose.ui.modifiers.top
 import com.varabyte.kobweb.compose.ui.styleModifier
+import com.varabyte.kobweb.navigation.BasePath
 import com.varabyte.kobweb.silk.init.InitSilk
 import com.varabyte.kobweb.silk.init.InitSilkContext
 import com.varabyte.kobweb.silk.init.layer
@@ -155,7 +156,7 @@ val SpeedLinesStyle =
                 .pointerEvents(PointerEvents.None)
                 .styleModifier {
                     property("background-color", Palette.OnSurface.value())
-                    property("mask", "url(/speed-lines.svg) center / 100% 100%")
+                    property("mask", "url(${BasePath.prependTo("/speed-lines.svg")}) center / 100% 100%")
                 }
         }
     }

@@ -27,8 +27,8 @@ kobweb {
             faviconPath.set("/app_icon.png")
             head.add {
                 meta("theme-color", "#F1EADC")
-                link(rel = "stylesheet", href = "/fonts/fonts.css")
-                link(rel = "stylesheet", href = "/themes.css")
+                link(rel = "stylesheet", href = basePath.prependTo("/fonts/fonts.css"))
+                link(rel = "stylesheet", href = basePath.prependTo("/themes.css"))
                 script { unsafe { raw(file("head.js").readText()) } }
             }
         }

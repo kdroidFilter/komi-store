@@ -2,6 +2,8 @@ package zed.rainxch.site
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import com.varabyte.kobweb.navigation.BasePath
+import com.varabyte.kobweb.navigation.remove
 import kotlinx.browser.window
 import org.jetbrains.compose.web.dom.Label
 import org.jetbrains.compose.web.dom.Text
@@ -27,7 +29,7 @@ fun AppDialogs(
     state: MainState,
     onAction: (MainAction) -> Unit,
 ) {
-    if (window.location.pathname == SiteRoutes.SIGN_IN) return
+    if (BasePath.remove(window.location.pathname) == SiteRoutes.SIGN_IN) return
     state.rateLimitInfo?.takeIf { state.showRateLimitDialog }?.let { info ->
         RateLimitDialog(info, state.isLoggedIn) { onAction(MainAction.DismissRateLimitDialog) }
     }

@@ -14,6 +14,7 @@ import com.varabyte.kobweb.compose.ui.modifiers.*
 import com.varabyte.kobweb.compose.ui.toAttrs
 import com.varabyte.kobweb.core.Page
 import com.varabyte.kobweb.core.rememberPageContext
+import com.varabyte.kobweb.navigation.BasePath
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.base
 import com.varabyte.kobweb.silk.style.toModifier
@@ -81,7 +82,7 @@ fun SignInPage() {
 
     Screen("${stringResource(Texts.pat_sheet_title)} | Komi Store", topBar = {}) {
         Div(SignInStyle.toModifier().toAttrs()) {
-            Img("/app-icon.webp", alt = "", attrs = CornerStyle.toModifier().size(96.px).flexShrink(0).margin(bottom = 24.px).toAttrs())
+            Img(BasePath.prependTo("/app-icon.webp"), alt = "", attrs = CornerStyle.toModifier().size(96.px).flexShrink(0).margin(bottom = 24.px).toAttrs())
             if (state.loginState is AuthLoginState.LoggedIn) SignedIn() else SignedOut { viewModel.onAction(AuthenticationAction.OpenPatSheet) }
         }
     }

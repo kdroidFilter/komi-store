@@ -59,6 +59,7 @@ val TopBarRowStyle =
         cssRule(".compact") { Modifier.overflow(Overflow.Clip).minHeight(54.px).padding(topBottom = 0.px, leftRight = 8.px) }
         cssRule(".search") { Modifier.gap(10.px).padding(topBottom = 12.px, leftRight = 16.px) }
         classic { Modifier.minHeight(64.px).padding(topBottom = 0.px, leftRight = 16.px) }
+        classic(".search") { Modifier.padding(topBottom = 12.px, leftRight = 16.px) }
         // The tab card has the actions of a tab; the title stays for the screen readers
         cssRule(CSSMediaQuery.Raw(WindowSize.PHONE), ":is([data-personality=classic] .tab *)") {
             Modifier.position(Position.Absolute).size(1.px).minHeight(1.px).padding(0.px).overflow(Overflow.Hidden).opacity(0)
@@ -151,12 +152,18 @@ private fun TopBarTitle(
 
 /** Goes back in the history, or to [fallback] when the visitor came straight to this page. */
 @Composable
+fun rememberBack(fallback: String): () -> Unit {
+    val router = rememberPageContext().router
+    return { if (VisitedPages.canGoBack) window.history.back() else router.navigateTo(fallback) }
+}
+
+/** Goes back in the history, or to [fallback] when the visitor came straight to this page. */
+@Composable
 fun BackButton(
     fallback: String,
     onBack: (() -> Unit)? = null,
 ) {
-    val router = rememberPageContext().router
-    val back = onBack ?: { if (VisitedPages.canGoBack) window.history.back() else router.navigateTo(fallback) }
+    val back = onBack ?: rememberBack(fallback)
     val label = stringResource(Texts.navigate_back)
     if (isManga()) {
         KomiIconButton(Icons.AutoMirrored.Filled.ArrowBack, label, back)

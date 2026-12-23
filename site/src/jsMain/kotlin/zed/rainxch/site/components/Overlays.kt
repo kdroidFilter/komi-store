@@ -10,6 +10,7 @@ import com.varabyte.kobweb.compose.css.AlignItems
 import com.varabyte.kobweb.compose.css.AlignSelf
 import com.varabyte.kobweb.compose.css.Background
 import com.varabyte.kobweb.compose.css.JustifyContent
+import com.varabyte.kobweb.compose.css.JustifyItems
 import com.varabyte.kobweb.compose.css.Overflow
 import com.varabyte.kobweb.compose.css.autoLength
 import com.varabyte.kobweb.compose.css.functions.min
@@ -27,14 +28,18 @@ import com.varabyte.kobweb.silk.style.CssLayer
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.animation.Keyframes
 import com.varabyte.kobweb.silk.style.animation.toAnimation
+import com.varabyte.kobweb.silk.style.selectors.focus
 import com.varabyte.kobweb.silk.style.toModifier
+import kotlin.js.json
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.browser.document
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.web.attributes.target
 import org.jetbrains.compose.web.css.*
 import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.TagElement
 import org.w3c.dom.HTMLDialogElement
+import org.w3c.dom.HTMLElement
 import zed.rainxch.core.domain.isDesktop
 import zed.rainxch.site.resources.IconData
 import zed.rainxch.site.resources.Icons
@@ -105,10 +110,6 @@ val ModalStyle =
                 .animation(DialogInKeyframes.toAnimation(MangaSpatial.duration, MangaSpatial.animationEasing))
         }
         cssRule(".center.leaving") { Modifier.animation(ScrimOutKeyframes.toAnimation(LEAVE_MS.ms, fillMode = AnimationFillMode.Forwards)) }
-        // Material's own scrims
-        manga(".center::backdrop") { Modifier.backgroundColor(rgba(0, 0, 0, 0.6)) }
-        classic(".center::backdrop") { Modifier.backgroundColor(rgba(0, 0, 0, 0.6)) }
-        classic(".bottom::backdrop") { Modifier.backgroundColor(rgba(0, 0, 0, 0.32)) }
         classic(".bottom") { Modifier.animation(SheetInKeyframes.toAnimation(ClassicSpatial.duration, ClassicSpatial.animationEasing)) }
     }
 
@@ -123,6 +124,7 @@ fun Modal(
 ) {
     var leaving by remember { mutableStateOf(false) }
     val close = { leaving = true }
+    val phone = !WindowSize.isDesktop()
     if (leaving) {
         LaunchedEffect(Unit) {
             delay(LEAVE_MS.milliseconds)
@@ -137,9 +139,17 @@ fun Modal(
             .thenIf(leaving) { Modifier.classNames("leaving") }
             .then(modifier)
             .toAttrs {
+                attr("tabindex", "-1")
                 ref { dialog ->
+                    val opener = document.activeElement as? HTMLElement
                     dialog.showModal()
-                    onDispose { dialog.close() }
+                    // The browser gives the focus to the first field, which opens the keyboard of a phone
+                    if (phone) dialog.focus()
+                    onDispose {
+                        dialog.close()
+                        // The dialog has left the page by now: the browser no longer gives the focus back
+                        opener?.asDynamic()?.focus(json("preventScroll" to true))
+                    }
                 }
                 addEventListener("cancel") { event ->
                     event.preventDefault()
@@ -158,12 +168,12 @@ val DialogPanelStyle =
                 .display(DisplayStyle.Flex)
                 .flexDirection(FlexDirection.Column)
                 .gap(14.px)
-                .width(min(100.vw - 32.px, 560.px))
+                .width(min(100.vw - 70.px, 580.px))
                 .innerPadding(20, 20)
         }
         classic {
             Modifier
-                .width(min(100.vw - 32.px, 560.px))
+                .width(min(100.vw - 70.px, 560.px))
                 .minWidth(280.px)
                 .gap(16.px)
                 .padding(24.px)
@@ -171,8 +181,11 @@ val DialogPanelStyle =
         }
     }
 
-private val DialogActionsStyle =
-    Modifier.display(DisplayStyle.Flex).flexWrap(FlexWrap.Wrap).justifyContent(JustifyContent.FlexEnd).gap(8.px)
+val DialogActionsStyle =
+    CssStyle {
+        base { Modifier.display(DisplayStyle.Flex).flexWrap(FlexWrap.Wrap).justifyContent(JustifyContent.FlexEnd).gap(8.px) }
+        classic { Modifier.margin(top = 8.px) }
+    }
 
 /** `KomiDialog`: an icon, a title, a text, and its [buttons], the main one last. */
 @Composable
@@ -189,7 +202,7 @@ fun KomiDialog(
             icon?.let { KomiIcon(it, Modifier.color(iconColor)) }
             KomiText(title, role = TextRole.CardTitle, tag = "h2")
             text()
-            Div(DialogActionsStyle.toAttrs()) { buttons(close) }
+            Div(DialogActionsStyle.toModifier().toAttrs()) { buttons(close) }
         }
     }
 }
@@ -210,16 +223,18 @@ val SheetPanelStyle =
         cssRule(".center") {
             Modifier.maxHeight(90.vh).width(min(100.vw - 48.px, 520.px)).padding(top = 16.px, leftRight = 12.px, bottom = 20.px)
         }
-        manga { Modifier.borderTop(4.px, LineStyle.Solid, Palette.Outline.value()) }
-        manga(".center") { Modifier.border(4.px, LineStyle.Solid, Palette.Outline.value()).hardShadow("14px") }
+        // The app counts neither the line of its top edge nor, in Classic, the handle
+        manga { Modifier.maxHeight(85.vh + 4.px).borderTop(4.px, LineStyle.Solid, Palette.Outline.value()) }
+        manga(".center") { Modifier.maxHeight(90.vh).border(4.px, LineStyle.Solid, Palette.Outline.value()).hardShadow("14px") }
         classic {
             Modifier
                 .backgroundColor(Palette.Surface.value())
+                .maxHeight(85.vh + 48.px)
                 .borderRadius(28.px, 28.px, 0.px, 0.px)
                 .padding(top = 0.px, leftRight = 24.px, bottom = 24.px)
         }
         classic(".center") {
-            Modifier.backgroundColor(Palette.SurfaceContainerHigh.value()).borderRadius(16.px).padding(24.px).hardShadow("0px")
+            Modifier.maxHeight(90.vh).width(min(100.vw - 70.px, 520.px)).backgroundColor(Palette.SurfaceContainerHigh.value()).borderRadius(16.px).padding(24.px).hardShadow("0px")
         }
     }
 
@@ -227,6 +242,7 @@ val SheetHandleStyle =
     CssStyle {
         base { Modifier.flexShrink(0).alignSelf(AlignSelf.Center) }
         manga { Modifier.size(46.px, 5.px).margin(bottom = 12.px).backgroundColor(Palette.Outline.value()) }
+        manga(".untitled") { Modifier.margin(bottom = 8.px) }
         classic { Modifier.size(32.px, 4.px).margin(topBottom = 22.px).borderRadius(2.px).backgroundColor(Palette.OnSurfaceVariant.value()) }
     }
 
@@ -249,9 +265,9 @@ fun KomiSheet(
                 .thenUnless(bottom) { Modifier.classNames("center") }
                 .toAttrs(),
         ) {
-            if (bottom) Div(SheetHandleStyle.toModifier().toAttrs())
+            if (bottom) Div(SheetHandleStyle.toModifier().thenIf(title == null) { Modifier.classNames("untitled") }.toAttrs())
             title?.let {
-                Div(Modifier.display(DisplayStyle.Flex).alignItems(AlignItems.Center).gap(10.px).margin(bottom = 14.px).toAttrs()) {
+                Div(Modifier.display(DisplayStyle.Flex).alignItems(AlignItems.Center).gap(10.px).margin(bottom = if (isManga()) 14.px else 16.px).toAttrs()) {
                     if (isManga()) InkMarker(10, 18)
                     KomiText(it, role = TextRole.CardTitle, maxLines = 1, ellipsis = true, tag = "h2")
                     if (isManga() && titleJp != null) {
@@ -260,17 +276,28 @@ fun KomiSheet(
                 }
             }
             Div(Modifier.minHeight(0.px).overflow { y(Overflow.Auto) }.toAttrs()) { content(close) }
-            footer?.let { Div(Modifier.margin(top = 16.px).toAttrs()) { it(close) } }
+            footer?.let { Div(Modifier.margin(top = if (bottom || isManga()) 16.px else 24.px).toAttrs()) { it(close) } }
         }
         if (!bottom && isManga()) {
-            KomiIconButton(
-                Icons.Filled.Close,
-                "Close",
-                close,
-                Modifier.position(Position.Absolute).top(8.px).right(8.px).backgroundColor(Palette.Surface.value()),
-                variant = ButtonVariant.Tonal,
-                size = IconButtonSize.Sm,
-            )
+            PlainButton(close, CloseStampStyle.toModifier().ariaLabel("Close")) { KomiIcon(Icons.Filled.Close, size = 18.px) }
         }
     }
 }
+
+val CloseStampStyle =
+    CssStyle {
+        base {
+            Modifier
+                .position(Position.Absolute)
+                .top(11.px)
+                .right(11.px)
+                .size(38.px)
+                .display(DisplayStyle.Grid)
+                .placeItems(AlignItems.Center, JustifyItems.Center)
+                .border(3.px, LineStyle.Solid, Palette.Outline.value())
+                .backgroundColor(Palette.Surface.value())
+                .hardShadow("3px")
+        }
+        // 44 px to touch
+        cssRule("::before") { Modifier.content("").position(Position.Absolute).top((-6).px).right((-6).px).bottom((-6).px).left((-6).px) }
+    }

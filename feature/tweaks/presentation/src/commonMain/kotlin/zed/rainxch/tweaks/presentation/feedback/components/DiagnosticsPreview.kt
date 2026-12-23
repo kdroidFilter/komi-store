@@ -21,6 +21,7 @@ import zed.rainxch.githubstore.core.presentation.res.feedback_diagnostics_header
 import zed.rainxch.githubstore.core.presentation.res.feedback_diagnostics_include
 import zed.rainxch.tweaks.presentation.feedback.model.DiagnosticsInfo
 import zed.rainxch.tweaks.presentation.feedback.model.FeedbackChannel
+import zed.rainxch.tweaks.presentation.feedback.model.summary
 
 @Composable
 fun DiagnosticsPreview(
@@ -61,7 +62,7 @@ fun DiagnosticsPreview(
 
             if (enabled && diagnostics != null) {
                 KomiText(
-                    text = formatDiagnostics(diagnostics, channel),
+                    text = diagnostics.summary(channel),
                     role = KomiTextRole.Body,
                     color = colors.onSurfaceVariant,
                     modifier = Modifier.padding(top = 12.dp),
@@ -69,29 +70,4 @@ fun DiagnosticsPreview(
             }
         }
     }
-}
-
-private fun formatDiagnostics(
-    d: DiagnosticsInfo,
-    channel: FeedbackChannel,
-): String {
-    val sb = StringBuilder()
-    sb.append("- App: Komi Store v").append(d.appVersion).append('\n')
-    sb
-        .append("- Platform: ")
-        .append(d.platform)
-        .append(' ')
-        .append(d.osVersion)
-        .append('\n')
-    sb.append("- Locale: ").append(d.locale).append('\n')
-    sb
-        .append("- Theme: ")
-        .append(d.themePalette)
-        .append(" / ")
-        .append(d.themeMode)
-    d.installerType?.let { sb.append('\n').append("- Installer: ").append(it) }
-    if (channel == FeedbackChannel.GITHUB) {
-        d.githubUsername?.let { sb.append('\n').append("- GitHub user: @").append(it) }
-    }
-    return sb.toString()
 }

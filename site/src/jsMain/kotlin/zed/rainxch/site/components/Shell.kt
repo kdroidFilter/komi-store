@@ -66,6 +66,8 @@ fun PageLayout(
 ) {
     val path = BasePath.remove(ctx.route.path)
     val section = Destination.of(path)
+    // On a phone, Search is a screen over the tabs
+    val tab = section?.takeUnless { it == Destination.Search }
     val announcements = siteViewModel<AnnouncementsViewModel>(LocalAppStoreOwner.current)
     val unread by announcements.unreadCount.collectAsState()
 
@@ -73,14 +75,14 @@ fun PageLayout(
     InkFilters()
     Div(ShellStyle.toModifier().toAttrs()) {
         if (SiteRoutes.hasSidebar(path)) Sidebar(path, unread)
-        Div(PageAreaStyle.toModifier().thenIf(section != null) { Modifier.classNames("tab") }.toAttrs()) {
-            FocusedMain(path, fullHeight = section == null) { PageEntryScope(content) }
+        Div(PageAreaStyle.toModifier().thenIf(tab != null) { Modifier.classNames("tab") }.toAttrs()) {
+            FocusedMain(path, fullHeight = tab == null) { PageEntryScope(content) }
         }
-        if (section != null) {
-            if (isManga()) BottomBar(section, unread) else TabCard(section, unread)
+        if (tab != null) {
+            if (isManga()) BottomBar(tab, unread) else TabCard(tab, unread)
         }
     }
-    ToastHost(aboveBar = section != null)
+    ToastHost(aboveBar = tab != null)
 }
 
 /** The content of the page: it takes the focus when the page changes, since the link that was pressed is gone. */

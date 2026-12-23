@@ -35,6 +35,7 @@ import zed.rainxch.site.navigation.siteViewModel
 import zed.rainxch.site.resources.stringResource
 import zed.rainxch.site.theme.Palette
 import zed.rainxch.site.theme.TextRole
+import zed.rainxch.tweaks.presentation.feedback.model.summary
 
 /** The advisories and the security policy of a repository: `SecurityRoot` in the app. */
 @Page("/repo/{owner}/{name}/security")

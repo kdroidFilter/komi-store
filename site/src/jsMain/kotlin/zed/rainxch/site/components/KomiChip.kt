@@ -85,6 +85,7 @@ val ChipStyle =
                 .padding(leftRight = 15.px)
                 .borderRadius(8.px)
                 .gap(8.px)
+                .justifyContent(JustifyContent.FlexStart)
                 // Material keeps 48 px around a chip for the finger
                 .margin(topBottom = 8.px)
                 .border(1.px, LineStyle.Solid, Palette.OutlineVariant.value())

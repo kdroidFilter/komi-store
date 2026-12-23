@@ -31,6 +31,7 @@ import zed.rainxch.core.presentation.locals.LocalPersonality
 import zed.rainxch.githubstore.core.presentation.res.Res
 import zed.rainxch.githubstore.core.presentation.res.language_follow_system
 import zed.rainxch.tweaks.presentation.model.LanguagePickerOption
+import zed.rainxch.tweaks.presentation.model.matching
 
 @Composable
 fun LanguagePickerSheet(
@@ -44,15 +45,7 @@ fun LanguagePickerSheet(
     modifier: Modifier = Modifier,
     intro: String? = null,
 ) {
-    val filtered =
-        if (query.isBlank()) {
-            options
-        } else {
-            options.filter {
-                it.title.contains(query, ignoreCase = true) ||
-                    (it.tag?.contains(query, ignoreCase = true) == true)
-            }
-        }
+    val filtered = options.matching(query)
 
     KomiSheet(
         onDismiss = onDismiss,

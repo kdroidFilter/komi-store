@@ -206,7 +206,7 @@ val FieldClearStyle =
                 .color(Palette.OnSurfaceVariant.value())
                 .transition(*Motion.Bouncy.on("scale"), *Motion.FastEffects.on("opacity"))
         }
-        classic(".empty") { Modifier.scale(0).opacity(0).visibility(Visibility.Hidden) }
+        classic(".empty") { Modifier.width(0.px).margin(0.px).scale(0).opacity(0).visibility(Visibility.Hidden) }
     }
 
 private var lastFieldId = 0

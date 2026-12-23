@@ -17,6 +17,7 @@ import com.varabyte.kobweb.silk.style.toModifier
 import org.jetbrains.compose.web.css.*
 import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.Input
+import org.jetbrains.compose.web.dom.Label
 import zed.rainxch.core.presentation.utils.label
 import zed.rainxch.site.resources.IconData
 import zed.rainxch.site.resources.Icons
@@ -84,6 +85,7 @@ val ChipStyle =
                 .padding(leftRight = 15.px)
                 .borderRadius(8.px)
                 .gap(8.px)
+                .justifyContent(JustifyContent.FlexStart)
                 // Material keeps 48 px around a chip for the finger
                 .margin(topBottom = 8.px)
                 .border(1.px, LineStyle.Solid, Palette.OutlineVariant.value())

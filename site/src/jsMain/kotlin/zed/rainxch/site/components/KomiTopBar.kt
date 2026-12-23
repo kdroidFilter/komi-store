@@ -58,6 +58,7 @@ val TopBarRowStyle =
         cssRule(".compact") { Modifier.minHeight(54.px).padding(topBottom = 0.px, leftRight = 8.px) }
         cssRule(".search") { Modifier.gap(10.px).padding(topBottom = 12.px, leftRight = 16.px) }
         classic { Modifier.minHeight(64.px).padding(topBottom = 0.px, leftRight = 16.px) }
+        classic(".search") { Modifier.padding(topBottom = 12.px, leftRight = 16.px) }
         // The tab card has the actions of a tab; the title stays for the screen readers
         cssRule(CSSMediaQuery.Raw(WindowSize.PHONE), ":is([data-personality=classic] .tab *)") {
             Modifier.position(Position.Absolute).size(1.px).minHeight(1.px).padding(0.px).overflow(Overflow.Hidden).opacity(0)

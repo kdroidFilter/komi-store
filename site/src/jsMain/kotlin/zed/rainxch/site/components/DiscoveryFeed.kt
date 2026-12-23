@@ -131,7 +131,7 @@ private fun FeedEnd(
 
 /** Asks for the next page when the end of the list comes within a screen. */
 @Composable
-private fun LoadMoreMarker(
+fun LoadMoreMarker(
     count: Int,
     onLoadMore: () -> Unit,
 ) {

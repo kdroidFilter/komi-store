@@ -2,7 +2,9 @@ package zed.rainxch.site.components
 
 import androidx.compose.runtime.Composable
 import com.varabyte.kobweb.compose.css.AlignItems
+import com.varabyte.kobweb.compose.css.CSSLengthNumericValue
 import com.varabyte.kobweb.compose.css.JustifyContent
+import com.varabyte.kobweb.compose.css.StyleVariable
 import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.graphics.Colors
 import com.varabyte.kobweb.compose.ui.modifiers.*
@@ -12,6 +14,7 @@ import com.varabyte.kobweb.silk.style.CssLayer
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.toModifier
 import org.jetbrains.compose.web.css.*
+import org.jetbrains.compose.web.dom.Label
 import org.jetbrains.compose.web.dom.Text
 import zed.rainxch.core.presentation.utils.label
 import zed.rainxch.site.resources.IconData
@@ -93,6 +96,12 @@ internal fun buttonColors(
         .thenIf(stamped) { InkPressStyle.toModifier().ink(shadow.px) }
 }
 
+private val TargetMargin by StyleVariable<CSSLengthNumericValue>()
+
+/** Material keeps 48 px around a button for the finger. */
+@CssLayer("component-styles")
+val ButtonTargetStyle = CssStyle { classic { Modifier.margin(topBottom = TargetMargin.value()) } }
+
 @Composable
 private fun buttonModifier(
     variant: ButtonVariant,
@@ -100,6 +109,8 @@ private fun buttonModifier(
     fullWidth: Boolean,
 ) = buttonColors(variant, size.shadow, size.border)
     .height(size.height.px)
+    .then(ButtonTargetStyle.toModifier())
+    .setVariable(TargetMargin, ((48 - size.height) / 2.0).coerceAtLeast(0.0).px)
     .maxWidth(100.percent)
     .innerPadding(leftRight = size.padding, top = 0)
     .gap(size.gap.px)

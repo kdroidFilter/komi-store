@@ -44,7 +44,6 @@ import zed.rainxch.site.theme.Spring
 import zed.rainxch.site.theme.TextRole
 import zed.rainxch.site.theme.WindowSize
 import zed.rainxch.site.theme.classic
-import zed.rainxch.site.theme.faded
 import zed.rainxch.site.theme.isManga
 import zed.rainxch.site.theme.manga
 
@@ -83,6 +82,8 @@ val ModalStyle =
         cssRule("::backdrop") {
             Modifier.backgroundColor(Palette.ScrimOverlay.value()).animation(ScrimInKeyframes.toAnimation(200.ms))
         }
+        cssRule(".center::backdrop") { Modifier.backgroundColor(Color("#00000099")) }
+        classic(".bottom::backdrop") { Modifier.backgroundColor(Color("#00000052")) }
         cssRule(".leaving::backdrop") {
             Modifier.animation(ScrimOutKeyframes.toAnimation(LEAVE_MS.ms, fillMode = AnimationFillMode.Forwards))
         }
@@ -151,12 +152,12 @@ val DialogPanelStyle =
                 .display(DisplayStyle.Flex)
                 .flexDirection(FlexDirection.Column)
                 .gap(14.px)
-                .width(min(100.vw - 32.px, 560.px))
+                .width(min(100.vw - 70.px, 560.px))
                 .innerPadding(20, 20)
         }
         classic {
             Modifier
-                .width(min(100.vw - 32.px, 560.px))
+                .width(min(100.vw - 70.px, 560.px))
                 .minWidth(280.px)
                 .gap(16.px)
                 .padding(24.px)
@@ -164,8 +165,11 @@ val DialogPanelStyle =
         }
     }
 
-private val DialogActionsStyle =
-    Modifier.display(DisplayStyle.Flex).flexWrap(FlexWrap.Wrap).justifyContent(JustifyContent.FlexEnd).gap(8.px)
+val DialogActionsStyle =
+    CssStyle {
+        base { Modifier.display(DisplayStyle.Flex).flexWrap(FlexWrap.Wrap).justifyContent(JustifyContent.FlexEnd).gap(8.px) }
+        classic { Modifier.margin(top = 8.px) }
+    }
 
 /** `KomiDialog`: an icon, a title, a text, and its [buttons], the main one last. */
 @Composable
@@ -182,7 +186,7 @@ fun KomiDialog(
             icon?.let { KomiIcon(it, Modifier.color(iconColor)) }
             KomiText(title, role = TextRole.CardTitle, tag = "h2")
             text()
-            Div(DialogActionsStyle.toAttrs()) { buttons(close) }
+            Div(DialogActionsStyle.toModifier().toAttrs()) { buttons(close) }
         }
     }
 }
@@ -220,7 +224,7 @@ val SheetHandleStyle =
     CssStyle {
         base { Modifier.flexShrink(0).alignSelf(AlignSelf.Center) }
         manga { Modifier.size(46.px, 5.px).margin(bottom = 12.px).backgroundColor(Palette.Outline.value()) }
-        classic { Modifier.size(32.px, 4.px).margin(topBottom = 22.px).borderRadius(2.px).backgroundColor(Palette.OnSurfaceVariant.value().faded(40)) }
+        classic { Modifier.size(32.px, 4.px).margin(topBottom = 22.px).borderRadius(2.px).backgroundColor(Palette.OnSurfaceVariant.value()) }
     }
 
 /** `KomiSheet`: from the bottom of a phone, in the middle of a wider window. */

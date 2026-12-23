@@ -68,6 +68,7 @@ import zed.rainxch.site.components.RippleStyle
 import zed.rainxch.site.components.SheetPlacement
 import zed.rainxch.site.components.SurfaceElevation
 import zed.rainxch.site.components.SurfacePaper
+import zed.rainxch.site.components.animateItem
 import zed.rainxch.site.components.icon
 import zed.rainxch.site.components.innerPadding
 import zed.rainxch.site.components.surface
@@ -113,6 +114,7 @@ internal fun ReleaseSection(
 private fun ReleasesCard(content: @Composable () -> Unit) {
     Div(
         surface(SurfaceElevation.Flat)
+            .animateItem()
             .display(DisplayStyle.Flex)
             .flexDirection(FlexDirection.Column)
             .alignItems(AlignItems.Center)
@@ -127,7 +129,7 @@ private fun Releases(
     state: DetailsState,
     onAction: (DetailsAction) -> Unit,
 ) {
-    Div(Modifier.display(DisplayStyle.Flex).gap(8.px).overflow { x(Overflow.Auto) }.styleModifier { property("scrollbar-width", "none") }.toAttrs()) {
+    Div(Modifier.animateItem().display(DisplayStyle.Flex).gap(8.px).overflow { x(Overflow.Auto) }.styleModifier { property("scrollbar-width", "none") }.toAttrs()) {
         ReleaseCategory.entries.forEachIndexed { index, category ->
             KomiChip(
                 stringResource(category.label),

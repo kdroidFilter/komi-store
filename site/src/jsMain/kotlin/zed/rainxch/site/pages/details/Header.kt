@@ -117,8 +117,7 @@ internal fun DetailsHeader(
         }
         KomiText(repository.description ?: stringResource(Texts.no_description), color = Palette.OnSurfaceVariant.value(), tag = "p")
         val appLabel = state.selectedAppLabel
-        if (appLabel == null && !repository.isFork && state.platformReleases.isEmpty()) return@Header
-        // Classic's chips already have the finger's margin around them
+        // Kept when empty, as in the app: its gap stays. Classic's chips already have the finger's margin around them
         Div(Modifier.display(DisplayStyle.Flex).flexDirection(FlexDirection.Column).alignItems(AlignItems.FlexStart).gap(if (manga) 8.px else 0.px).toAttrs()) {
             appLabel?.let {
                 KomiChip(it, kind = if (manga) ChipKind.Filter else ChipKind.Tonal, small = true, selected = true, icon = Icons.Filled.UnfoldMore) {

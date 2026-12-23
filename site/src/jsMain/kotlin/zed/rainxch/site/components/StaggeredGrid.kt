@@ -73,11 +73,13 @@ fun <T> StaggeredGrid(
             }
         },
     ) {
+        AnimateItems()
         items.forEachIndexed { index, item ->
             key(id(item)) {
                 val appears = remember { opened }
                 Div(
                     Modifier
+                        .animateItem()
                         .thenIf(appears) { Modifier.animation(CardInKeyframes.toAnimation(AppearSpring.duration, AppearSpring.animationEasing)) }
                         .toAttrs(),
                 ) { card(index, item) }

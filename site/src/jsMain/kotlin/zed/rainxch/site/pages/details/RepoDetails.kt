@@ -37,6 +37,7 @@ import zed.rainxch.details.presentation.DetailsEvent
 import zed.rainxch.details.presentation.DetailsState
 import zed.rainxch.details.presentation.DetailsViewModel
 import zed.rainxch.details.presentation.model.DetailsErrorKind
+import zed.rainxch.site.components.AnimateItems
 import zed.rainxch.site.components.ButtonVariant
 import zed.rainxch.site.components.CenteredStyle
 import zed.rainxch.site.components.CornerSmallStyle
@@ -137,6 +138,7 @@ private fun DetailsContent(
     val repository = state.repository ?: return
     val onGitHub = repository.sourceHost == null
     Div(DetailsColumnStyle.toModifier().toAttrs()) {
+        AnimateItems()
         DetailsHeader(state, repository, onAction)
         ReleaseSection(state, onAction)
         state.stats?.let { stats ->

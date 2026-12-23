@@ -64,7 +64,7 @@ val FabStyle =
                 .color(Palette.OnPrimaryContainer.value())
                 .styleModifier { property("box-shadow", "0 1px 3px 0 #0000004d, 0 4px 8px 3px #00000026") }
         }
-        classic(".wide") { Modifier.padding(leftRight = 16.px).gap(12.px) }
+        classic(".wide") { Modifier.padding(left = 16.px, right = 20.px).gap(12.px) }
     }
 
 /** `KomiFab`: the main action of a screen, at its bottom end, or in the bar of the Classic look. */
@@ -95,6 +95,6 @@ private fun FabButton(
         FabStyle.toModifier().thenIf(showLabel) { Modifier.classNames("wide") }.then(RippleStyle.toModifier()).ariaLabel(label),
     ) {
         KomiIcon(icon, size = (if (!showLabel) (if (manga) 26 else 24) else if (manga) 22 else 20).px)
-        if (showLabel) KomiText(label, role = TextRole.LabelLarge, maxLines = 1, tag = "span")
+        if (showLabel) KomiText(label, role = TextRole.LabelLarge, color = if (manga) null else Palette.OnSurface.value(), maxLines = 1, tag = "span")
     }
 }

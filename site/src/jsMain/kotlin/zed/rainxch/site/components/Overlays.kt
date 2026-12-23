@@ -30,13 +30,16 @@ import com.varabyte.kobweb.silk.style.animation.Keyframes
 import com.varabyte.kobweb.silk.style.animation.toAnimation
 import com.varabyte.kobweb.silk.style.selectors.focus
 import com.varabyte.kobweb.silk.style.toModifier
+import kotlin.js.json
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.browser.document
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.web.attributes.target
 import org.jetbrains.compose.web.css.*
 import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.TagElement
 import org.w3c.dom.HTMLDialogElement
+import org.w3c.dom.HTMLElement
 import zed.rainxch.core.domain.isDesktop
 import zed.rainxch.site.resources.IconData
 import zed.rainxch.site.resources.Icons
@@ -136,10 +139,15 @@ fun Modal(
             .toAttrs {
                 attr("tabindex", "-1")
                 ref { dialog ->
+                    val opener = document.activeElement as? HTMLElement
                     dialog.showModal()
                     // The browser gives the focus to the first field, which opens the keyboard of a phone
                     if (phone) dialog.focus()
-                    onDispose { dialog.close() }
+                    onDispose {
+                        dialog.close()
+                        // The dialog has left the page by now: the browser no longer gives the focus back
+                        opener?.asDynamic()?.focus(json("preventScroll" to true))
+                    }
                 }
                 addEventListener("cancel") { event ->
                     event.preventDefault()

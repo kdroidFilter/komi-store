@@ -218,7 +218,7 @@ private fun SettingsNav(section: DesktopSection) {
                 { router.navigateTo(address, UpdateHistoryMode.REPLACE) },
                 SettingsNavRowStyle.toModifier().then(RippleStyle.toModifier()).thenIf(entry == section) { Modifier.attrsModifier { attr("aria-current", "page") } },
             ) {
-                KomiText(stringResource(entry.label), role = TextRole.Label, maxLines = 1, tag = "span")
+                KomiText(stringResource(entry.label), Modifier.minWidth(0.px), TextRole.Label, maxLines = 1, ellipsis = true, tag = "span")
                 if (isManga()) {
                     KomiText(entry.slot.mangaKicker, role = TextRole.Caption, color = if (entry == section) null else Palette.OnSurfaceVariant.value(), maxLines = 1, tag = "span")
                 }

@@ -101,7 +101,7 @@ fun Avatar(
 }
 
 /** GitHub cuts its avatars to the size asked: twice the one drawn, for the dense screens. */
-private fun sizedAvatar(
+internal fun sizedAvatar(
     url: String,
     size: Int,
 ): String =

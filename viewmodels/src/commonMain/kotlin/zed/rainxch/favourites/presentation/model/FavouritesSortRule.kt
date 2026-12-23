@@ -1,8 +1,13 @@
 package zed.rainxch.favourites.presentation.model
 
-enum class FavouritesSortRule {
-    RecentlyAdded,
-    NameAsc,
+import zed.rainxch.core.presentation.texts.TextKey
+import zed.rainxch.core.presentation.texts.Texts
+
+enum class FavouritesSortRule(
+    val label: TextKey,
+) {
+    RecentlyAdded(Texts.sort_recently_added),
+    NameAsc(Texts.sort_name),
     ;
 
     companion object {

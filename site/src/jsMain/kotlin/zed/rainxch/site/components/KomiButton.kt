@@ -12,6 +12,7 @@ import com.varabyte.kobweb.silk.style.CssLayer
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.toModifier
 import org.jetbrains.compose.web.css.*
+import org.jetbrains.compose.web.dom.Label
 import org.jetbrains.compose.web.dom.Text
 import zed.rainxch.core.presentation.utils.label
 import zed.rainxch.site.resources.IconData
@@ -93,12 +94,21 @@ internal fun buttonColors(
         .thenIf(stamped) { InkPressStyle.toModifier().ink(shadow.px) }
 }
 
+/** Material keeps 48 px of height for the finger around its buttons. */
+@CssLayer("component-styles")
+val ButtonSizeStyle =
+    CssStyle {
+        classic(".sm") { Modifier.margin(topBottom = 7.px) }
+        classic(".md") { Modifier.margin(topBottom = 2.px) }
+    }
+
 @Composable
 private fun buttonModifier(
     variant: ButtonVariant,
     size: ButtonSize,
     fullWidth: Boolean,
 ) = buttonColors(variant, size.shadow, size.border)
+    .then(ButtonSizeStyle.toModifier().classNames(size.name.lowercase()))
     .height(size.height.px)
     .maxWidth(100.percent)
     .innerPadding(leftRight = size.padding, top = 0)

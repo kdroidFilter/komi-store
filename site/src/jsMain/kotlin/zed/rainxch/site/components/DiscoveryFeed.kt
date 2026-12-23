@@ -103,7 +103,7 @@ fun <T> DiscoveryFeed(
                 if (status.isEmpty) {
                     empty()
                 } else {
-                    StaggeredGrid(items, if (gridLayout) 260 else 550, id, card)
+                    StaggeredGrid(items, if (gridLayout) 260 else 550, id, card = card)
                     FeedEnd(status, items.size, onLoadMore)
                 }
             }
@@ -131,7 +131,7 @@ private fun FeedEnd(
 
 /** Asks for the next page when the end of the list comes within a screen. */
 @Composable
-private fun LoadMoreMarker(
+fun LoadMoreMarker(
     count: Int,
     onLoadMore: () -> Unit,
 ) {

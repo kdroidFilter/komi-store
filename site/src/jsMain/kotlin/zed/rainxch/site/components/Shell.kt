@@ -33,6 +33,7 @@ import zed.rainxch.profile.presentation.announcements.AnnouncementsViewModel
 import zed.rainxch.site.navigation.Destination
 import zed.rainxch.site.navigation.LocalAppStoreOwner
 import zed.rainxch.site.navigation.PageEntryScope
+import zed.rainxch.site.navigation.SiteRoutes
 import zed.rainxch.site.navigation.siteViewModel
 import zed.rainxch.site.theme.WindowSize
 import zed.rainxch.site.theme.desktop
@@ -68,7 +69,7 @@ fun PageLayout(
     remember { installRipples() }
     InkFilters()
     Div(ShellStyle.toModifier().toAttrs()) {
-        Sidebar(path, unread)
+        if (SiteRoutes.hasSidebar(path)) Sidebar(path, unread)
         Div(PageAreaStyle.toModifier().thenIf(section != null) { Modifier.classNames("tab") }.toAttrs()) {
             FocusedMain(path) { PageEntryScope(content) }
         }
@@ -137,10 +138,11 @@ private fun inkFilter(
 fun Screen(
     title: String,
     topBar: @Composable () -> Unit,
+    screentone: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     LaunchedEffect(title) { document.title = title }
-    Paper()
+    Paper(screentone)
     topBar()
     content()
 }
@@ -157,6 +159,8 @@ val PaperStyle =
     }
 
 @Composable
-fun Paper() {
-    Div(PaperStyle.toModifier().then(GridPaperStyle.toModifier()).ariaHidden().toAttrs())
+fun Paper(screentone: Boolean = false) {
+    Div(PaperStyle.toModifier().then(GridPaperStyle.toModifier()).ariaHidden().toAttrs()) {
+        if (screentone) Div(ScreentoneFillStyle.toModifier().toAttrs())
+    }
 }

@@ -42,6 +42,7 @@ import zed.rainxch.core.presentation.personality.utils.PersonalityPreview
 import zed.rainxch.core.presentation.components.ScrollbarContainer
 import zed.rainxch.core.presentation.components.scaffold.KomiScaffold
 import zed.rainxch.core.presentation.locals.LocalScrollbarEnabled
+import zed.rainxch.core.presentation.texts.stringResource
 import zed.rainxch.core.presentation.utils.arrowKeyScroll
 import zed.rainxch.favourites.presentation.components.FavouriteRepositoryItem
 import zed.rainxch.favourites.presentation.model.FavouritesSortRule
@@ -193,12 +194,7 @@ private fun FavouritesTopbar(
                         .map { rule ->
                             KomiMenuItem(
                                 id = rule.name,
-                                label = stringResource(
-                                    when (rule) {
-                                        FavouritesSortRule.RecentlyAdded -> Res.string.sort_recently_added
-                                        FavouritesSortRule.NameAsc -> Res.string.sort_name
-                                    }
-                                ),
+                                label = stringResource(rule.label),
                             )
                         }
                         .toImmutableList()

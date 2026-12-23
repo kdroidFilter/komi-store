@@ -64,7 +64,7 @@ val RepoCardStyle =
 @Composable
 fun RepoCard(
     card: DiscoveryRepositoryUi,
-    onOpen: (GithubRepoSummaryUi) -> Unit,
+    onOpen: ((GithubRepoSummaryUi) -> Unit)?,
     feed: CardFeed = CardFeed.Plain,
     rank: Int = 1,
     compact: Boolean = false,
@@ -125,7 +125,7 @@ fun RepoCard(
 @Composable
 private fun RepoTitle(
     repo: GithubRepoSummaryUi,
-    onOpen: (GithubRepoSummaryUi) -> Unit,
+    onOpen: ((GithubRepoSummaryUi) -> Unit)?,
 ) {
     val panes = WindowSize.hasPanes()
     val href = SiteRoutes.repo(repo.owner.login, repo.name, repo.sourceHost)
@@ -133,7 +133,7 @@ private fun RepoTitle(
     TagElement<HTMLElement>("h3", Modifier.toAttrs()) {
         val title = @Composable { KomiText(repo.name, role = TextRole.CardTitle, maxLines = 1, ellipsis = true, tag = "span") }
         // Beside its list when the window has room, else on a page of its own
-        if (panes) ActionLink(href, { onOpen(repo) }, link) { title() } else SiteLink(href, link) { title() }
+        if (panes && onOpen != null) ActionLink(href, { onOpen(repo) }, link) { title() } else SiteLink(href, link) { title() }
     }
 }
 

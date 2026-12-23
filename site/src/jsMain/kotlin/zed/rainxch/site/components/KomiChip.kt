@@ -17,6 +17,7 @@ import com.varabyte.kobweb.silk.style.toModifier
 import org.jetbrains.compose.web.css.*
 import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.Input
+import org.jetbrains.compose.web.dom.Label
 import zed.rainxch.core.presentation.utils.label
 import zed.rainxch.site.resources.IconData
 import zed.rainxch.site.resources.Icons
@@ -113,12 +114,14 @@ fun KomiChip(
     index: Int = 0,
     tilt: Boolean = true,
     icon: IconData? = null,
+    iconSize: Int? = null,
+    iconColor: CSSColorValue? = null,
     count: Int? = null,
     onClick: (() -> Unit)? = null,
     onRemove: (() -> Unit)? = null,
 ) {
     val filter = kind == ChipKind.Filter || kind == ChipKind.Input
-    val iconSize = if (small) 13 + (if (filter) 1 else 0) else 14 + (if (filter) 2 else 0)
+    val defaultSize = if (small) 13 + (if (filter) 1 else 0) else 14 + (if (filter) 2 else 0)
     val look =
         ChipStyle
             .toModifier()
@@ -130,7 +133,7 @@ fun KomiChip(
             .thenIf(icon != null) { Modifier.classNames("leading") }
             .then(modifier)
     val content: @Composable () -> Unit = {
-        icon?.let { KomiIcon(it, size = iconSize.px) }
+        icon?.let { KomiIcon(it, iconColor?.let { color -> Modifier.color(color) } ?: Modifier, (iconSize ?: defaultSize).px) }
         KomiText(label, role = if (!isManga()) TextRole.Label else if (filter) TextRole.Stamp else TextRole.LabelSmall, maxLines = 1, tag = "span")
         count?.let {
             KomiText(
@@ -144,7 +147,7 @@ fun KomiChip(
         }
         if (kind == ChipKind.Input) {
             PlainButton({ onRemove?.invoke() }, IconButtonStyle.toModifier().size(20.px).ariaLabel("Remove")) {
-                KomiIcon(Icons.Filled.Close, size = iconSize.px)
+                KomiIcon(Icons.Filled.Close, size = defaultSize.px)
             }
         }
     }

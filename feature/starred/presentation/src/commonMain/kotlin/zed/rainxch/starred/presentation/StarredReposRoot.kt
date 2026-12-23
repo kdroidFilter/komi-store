@@ -58,6 +58,7 @@ import zed.rainxch.core.presentation.components.text.KomiTextRole
 import zed.rainxch.core.presentation.locals.LocalPersonality
 import zed.rainxch.core.presentation.locals.LocalScrollbarEnabled
 import zed.rainxch.core.presentation.personality.utils.PersonalityPreview
+import zed.rainxch.core.presentation.texts.stringResource
 import zed.rainxch.core.presentation.utils.arrowKeyScroll
 import zed.rainxch.githubstore.core.presentation.res.*
 import zed.rainxch.starred.presentation.components.StarredRepositoryItem
@@ -288,13 +289,7 @@ private fun StarredTopBar(
         .map { rule ->
             KomiMenuItem(
                 id = rule.name,
-                label = stringResource(
-                    when (rule) {
-                        StarredSortRule.RecentlyStarred -> Res.string.starred_picker_sort_recent
-                        StarredSortRule.NameAsc -> Res.string.starred_picker_sort_alphabetical
-                        StarredSortRule.StarsDesc -> Res.string.starred_picker_sort_stars
-                    }
-                ),
+                label = stringResource(rule.label),
             )
         }
         .toPersistentList()

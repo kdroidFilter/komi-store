@@ -41,6 +41,16 @@ object SiteRoutes {
         number: Int,
     ) = repo(owner, name, section = "issues/$number")
 
+    /** The screens the app shows without its sidebar: the pages behind a repository, a chart or the settings. */
+    fun hasSidebar(path: String): Boolean {
+        val parts = path.trim('/').split('/')
+        return when (parts.first()) {
+            "category", "hidden", "about", "licenses" -> false
+            "repo" -> parts.size <= 3
+            else -> true
+        }
+    }
+
     fun developer(login: String) = "/developer/${encodeURIComponent(login)}"
 
     fun category(name: String) = "/category/${name.lowercase()}"

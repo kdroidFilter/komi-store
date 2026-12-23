@@ -46,7 +46,8 @@ fun KomiIconButton(
     enabled: Boolean = true,
     href: String? = null,
 ) {
-    val face = buttonColors(variant, size.shadow, size.border).size(size.box.px).ariaLabel(label)
+    val box = if (isManga()) size.box else maxOf(size.box, 44)
+    val face = buttonColors(variant, size.shadow, size.border).size(box.px).ariaLabel(label)
     val target = IconButtonStyle.toModifier().size(maxOf(size.box, 44).px)
     Tooltip(label, target.then(modifier)) {
         if (href == null) {

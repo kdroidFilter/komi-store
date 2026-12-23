@@ -25,6 +25,7 @@ import zed.rainxch.site.theme.Spring
 import zed.rainxch.site.theme.TextRole
 import zed.rainxch.site.theme.classic
 import zed.rainxch.site.theme.faded
+import zed.rainxch.site.theme.isManga
 import zed.rainxch.site.theme.manga
 import zed.rainxch.site.theme.on
 
@@ -102,15 +103,15 @@ internal fun buttonColors(
         .toModifier()
         .classNames(variant.name.lowercase())
         .then(RippleStyle.toModifier())
-        .thenIf(variant != ButtonVariant.Text) { Modifier.setVariable(BorderWidth, stroke(border)) }
+        .thenIf(variant != ButtonVariant.Text && isManga()) { Modifier.setVariable(BorderWidth, stroke(border)) }
         .thenIf(stamped) { InkPressStyle.toModifier().ink(shadow.px) }
 }
 
 private val TargetMargin by StyleVariable<CSSLengthNumericValue>()
 
-/** Material keeps 48 px around a button for the finger. */
+/** Material keeps 48 px around a button for the finger, and a button's least width. */
 @CssLayer("component-styles")
-val ButtonTargetStyle = CssStyle { classic { Modifier.margin(topBottom = TargetMargin.value()) } }
+val ButtonTargetStyle = CssStyle { classic { Modifier.minWidth(58.px).margin(topBottom = TargetMargin.value()) } }
 
 @Composable
 private fun buttonModifier(

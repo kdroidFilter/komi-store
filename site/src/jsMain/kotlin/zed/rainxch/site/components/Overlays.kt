@@ -10,6 +10,7 @@ import com.varabyte.kobweb.compose.css.AlignItems
 import com.varabyte.kobweb.compose.css.AlignSelf
 import com.varabyte.kobweb.compose.css.Background
 import com.varabyte.kobweb.compose.css.JustifyContent
+import com.varabyte.kobweb.compose.css.JustifyItems
 import com.varabyte.kobweb.compose.css.Overflow
 import com.varabyte.kobweb.compose.css.autoLength
 import com.varabyte.kobweb.compose.css.functions.min
@@ -27,6 +28,7 @@ import com.varabyte.kobweb.silk.style.CssLayer
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.animation.Keyframes
 import com.varabyte.kobweb.silk.style.animation.toAnimation
+import com.varabyte.kobweb.silk.style.selectors.focus
 import com.varabyte.kobweb.silk.style.toModifier
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
@@ -132,10 +134,11 @@ fun Modal(
             .thenIf(leaving) { Modifier.classNames("leaving") }
             .then(modifier)
             .toAttrs {
-                // The browser gives the focus to the first field, which opens the keyboard of a phone
-                if (phone) attr("autofocus", "")
+                attr("tabindex", "-1")
                 ref { dialog ->
                     dialog.showModal()
+                    // The browser gives the focus to the first field, which opens the keyboard of a phone
+                    if (phone) dialog.focus()
                     onDispose { dialog.close() }
                 }
                 addEventListener("cancel") { event ->
@@ -210,16 +213,18 @@ val SheetPanelStyle =
         cssRule(".center") {
             Modifier.maxHeight(90.vh).width(min(100.vw - 48.px, 520.px)).padding(top = 16.px, leftRight = 12.px, bottom = 20.px)
         }
-        manga { Modifier.borderTop(4.px, LineStyle.Solid, Palette.Outline.value()) }
-        manga(".center") { Modifier.border(4.px, LineStyle.Solid, Palette.Outline.value()).hardShadow("14px") }
+        // The app counts neither the line of its top edge nor, in Classic, the handle
+        manga { Modifier.maxHeight(85.vh + 4.px).borderTop(4.px, LineStyle.Solid, Palette.Outline.value()) }
+        manga(".center") { Modifier.maxHeight(90.vh).border(4.px, LineStyle.Solid, Palette.Outline.value()).hardShadow("14px") }
         classic {
             Modifier
                 .backgroundColor(Palette.Surface.value())
+                .maxHeight(85.vh + 48.px)
                 .borderRadius(28.px, 28.px, 0.px, 0.px)
                 .padding(top = 0.px, leftRight = 24.px, bottom = 24.px)
         }
         classic(".center") {
-            Modifier.backgroundColor(Palette.SurfaceContainerHigh.value()).borderRadius(16.px).padding(24.px).hardShadow("0px")
+            Modifier.maxHeight(90.vh).width(min(100.vw - 70.px, 520.px)).backgroundColor(Palette.SurfaceContainerHigh.value()).borderRadius(16.px).padding(24.px).hardShadow("0px")
         }
     }
 
@@ -227,6 +232,7 @@ val SheetHandleStyle =
     CssStyle {
         base { Modifier.flexShrink(0).alignSelf(AlignSelf.Center) }
         manga { Modifier.size(46.px, 5.px).margin(bottom = 12.px).backgroundColor(Palette.Outline.value()) }
+        manga(".untitled") { Modifier.margin(bottom = 8.px) }
         classic { Modifier.size(32.px, 4.px).margin(topBottom = 22.px).borderRadius(2.px).backgroundColor(Palette.OnSurfaceVariant.value()) }
     }
 
@@ -249,9 +255,9 @@ fun KomiSheet(
                 .thenUnless(bottom) { Modifier.classNames("center") }
                 .toAttrs(),
         ) {
-            if (bottom) Div(SheetHandleStyle.toModifier().toAttrs())
+            if (bottom) Div(SheetHandleStyle.toModifier().thenIf(title == null) { Modifier.classNames("untitled") }.toAttrs())
             title?.let {
-                Div(Modifier.display(DisplayStyle.Flex).alignItems(AlignItems.Center).gap(10.px).margin(bottom = 14.px).toAttrs()) {
+                Div(Modifier.display(DisplayStyle.Flex).alignItems(AlignItems.Center).gap(10.px).margin(bottom = if (isManga()) 14.px else 16.px).toAttrs()) {
                     if (isManga()) InkMarker(10, 18)
                     KomiText(it, role = TextRole.CardTitle, maxLines = 1, ellipsis = true, tag = "h2")
                     if (isManga() && titleJp != null) {
@@ -260,17 +266,28 @@ fun KomiSheet(
                 }
             }
             Div(Modifier.minHeight(0.px).overflow { y(Overflow.Auto) }.toAttrs()) { content(close) }
-            footer?.let { Div(Modifier.margin(top = 16.px).toAttrs()) { it(close) } }
+            footer?.let { Div(Modifier.margin(top = if (bottom || isManga()) 16.px else 24.px).toAttrs()) { it(close) } }
         }
         if (!bottom && isManga()) {
-            KomiIconButton(
-                Icons.Filled.Close,
-                "Close",
-                close,
-                Modifier.position(Position.Absolute).top(8.px).right(8.px),
-                variant = ButtonVariant.Tonal,
-                size = IconButtonSize.Sm,
-            )
+            PlainButton(close, CloseStampStyle.toModifier().ariaLabel("Close")) { KomiIcon(Icons.Filled.Close, size = 18.px) }
         }
     }
 }
+
+val CloseStampStyle =
+    CssStyle {
+        base {
+            Modifier
+                .position(Position.Absolute)
+                .top(11.px)
+                .right(11.px)
+                .size(38.px)
+                .display(DisplayStyle.Grid)
+                .placeItems(AlignItems.Center, JustifyItems.Center)
+                .border(3.px, LineStyle.Solid, Palette.Outline.value())
+                .backgroundColor(Palette.Surface.value())
+                .hardShadow("3px")
+        }
+        // 44 px to touch
+        cssRule("::before") { Modifier.content("").position(Position.Absolute).top((-6).px).right((-6).px).bottom((-6).px).left((-6).px) }
+    }

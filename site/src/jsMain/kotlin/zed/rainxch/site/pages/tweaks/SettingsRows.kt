@@ -99,7 +99,7 @@ val FoldStyle =
                 .transition(*Motion.Default.on("grid-template-rows", "visibility"))
         }
         cssRule(".folded") { Modifier.gridTemplateRows { size(0.fr) }.visibility(Visibility.Hidden) }
-        cssRule(" > *") { Modifier.minHeight(0.px).overflow(Overflow.Clip).styleModifier { property("overflow-clip-margin", "6px") } }
+        cssRule(" > *") { Modifier.minHeight(0.px).minWidth(0.px).overflow(Overflow.Clip).styleModifier { property("overflow-clip-margin", "6px") } }
         cssRule(".folded > *") { Modifier.styleModifier { property("overflow-clip-margin", "0px") } }
     }
 
@@ -116,6 +116,6 @@ fun SettingsExpandableRow(
         RowChevron(Modifier.rotate(if (expanded) 90.deg else 0.deg))
     }
     Li(FoldStyle.toModifier().thenUnless(expanded) { Modifier.classNames("folded") }.toAttrs()) {
-        Div { Div(Modifier.padding(leftRight = 15.px, bottom = 15.px).toAttrs()) { content() } }
+        Div { Div(Modifier.padding(leftRight = if (isManga()) 12.px else 15.px, bottom = 15.px).toAttrs()) { content() } }
     }
 }

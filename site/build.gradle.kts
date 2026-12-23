@@ -61,7 +61,7 @@ val generateTexts by tasks.registering {
         // A text without translation comes in English
         lateinit var english: Map<String, Any>
         val folder = output.get().dir("public/texts").asFile.apply { mkdirs() }
-        sources.files.groupBy { it.parentFile.name.removePrefix("values").removePrefix("-").replace("-r", "-").ifEmpty { "en" } }.toSortedMap(compareByDescending { it == "en" }).forEach { (language, files) ->
+        sources.files.groupBy { it.parentFile.name.removePrefix("values").removePrefix("-").replace("-r", "-").ifEmpty { "en" } }.toList().sortedByDescending { it.first == "en" }.forEach { (language, files) ->
             val texts = sortedMapOf<String, Any>()
             files.forEach { file ->
                 val root = builder.parse(file).documentElement.childNodes

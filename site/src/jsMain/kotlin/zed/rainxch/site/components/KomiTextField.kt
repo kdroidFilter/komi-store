@@ -286,9 +286,10 @@ fun KomiTextField(
                         }
                     }
             if (multiline) {
+                val padding = if (isManga()) 0 else 32
                 TextArea(attrs = look.toAttrs {
                     defaultValue(value)
-                    rows(rows)
+                    style { property("min-height", "calc(${rows}lh + ${padding}px)") } // `field-sizing` makes the browser forget its rows
                     onInput { onValueChange(it.value) }
                 })
             } else {

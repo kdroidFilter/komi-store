@@ -1,6 +1,5 @@
 package zed.rainxch.details.presentation.components
 
-import zed.rainxch.core.presentation.utils.formatFileSize
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -28,6 +27,7 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Update
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.outlined.DeleteOutline
@@ -43,56 +43,52 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.stringResource
 import zed.rainxch.core.domain.model.account.github.GithubAsset
 import zed.rainxch.core.domain.utils.VersionMath
 import zed.rainxch.core.presentation.components.buttons.KomiSoftIconButton
 import zed.rainxch.core.presentation.components.icon.KomiIcon
+import zed.rainxch.core.presentation.components.overlays.KomiDropdown
+import zed.rainxch.core.presentation.components.overlays.KomiMenuEntry
+import zed.rainxch.core.presentation.components.overlays.KomiMenuItem
+import zed.rainxch.core.presentation.components.overlays.KomiRichTooltip
 import zed.rainxch.core.presentation.components.progress.KomiCircularProgress
 import zed.rainxch.core.presentation.components.text.KomiText
 import zed.rainxch.core.presentation.components.text.KomiTextRole
 import zed.rainxch.core.presentation.locals.LocalPersonality
+import zed.rainxch.core.presentation.texts.stringResource
+import zed.rainxch.core.presentation.utils.formatFileSize
 import zed.rainxch.core.presentation.utils.rememberTapCooldown
 import zed.rainxch.details.presentation.DetailsAction
 import zed.rainxch.details.presentation.DetailsState
 import zed.rainxch.details.presentation.model.AttestationStatus
 import zed.rainxch.details.presentation.model.DownloadStage
 import zed.rainxch.details.presentation.utils.extractArchitectureFromName
+import zed.rainxch.details.presentation.utils.installButtonText
 import zed.rainxch.details.presentation.utils.isExactArchitectureMatch
 import zed.rainxch.githubstore.core.presentation.res.Res
-import androidx.compose.material.icons.filled.Security
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.persistentListOf
-import zed.rainxch.core.presentation.components.overlays.KomiDropdown
-import zed.rainxch.core.presentation.components.overlays.KomiMenuEntry
-import zed.rainxch.core.presentation.components.overlays.KomiMenuItem
-import zed.rainxch.core.presentation.components.overlays.KomiRichTooltip
 import zed.rainxch.githubstore.core.presentation.res.appmanager_description
-import zed.rainxch.githubstore.core.presentation.res.external_installer_description
-import zed.rainxch.githubstore.core.presentation.res.inspect_with_appmanager
-import zed.rainxch.githubstore.core.presentation.res.obtainium_description
-import zed.rainxch.githubstore.core.presentation.res.open_in_obtainium
-import zed.rainxch.githubstore.core.presentation.res.open_with_external_installer
 import zed.rainxch.githubstore.core.presentation.res.architecture_compatible
-import zed.rainxch.githubstore.core.presentation.res.details_attestation_unverified_explainer
-import zed.rainxch.githubstore.core.presentation.res.details_attestation_verified_explainer
 import zed.rainxch.githubstore.core.presentation.res.checking_attestation
 import zed.rainxch.githubstore.core.presentation.res.delete_task
+import zed.rainxch.githubstore.core.presentation.res.details_attestation_unverified_explainer
+import zed.rainxch.githubstore.core.presentation.res.details_attestation_verified_explainer
 import zed.rainxch.githubstore.core.presentation.res.downloading
-import zed.rainxch.githubstore.core.presentation.res.install_latest
-import zed.rainxch.githubstore.core.presentation.res.install_ready
-import zed.rainxch.githubstore.core.presentation.res.install_version
+import zed.rainxch.githubstore.core.presentation.res.external_installer_description
+import zed.rainxch.githubstore.core.presentation.res.inspect_with_appmanager
 import zed.rainxch.githubstore.core.presentation.res.installing
-import zed.rainxch.githubstore.core.presentation.res.no_build_for_this_device
-import zed.rainxch.githubstore.core.presentation.res.not_available
+import zed.rainxch.githubstore.core.presentation.res.obtainium_description
 import zed.rainxch.githubstore.core.presentation.res.open_app
+import zed.rainxch.githubstore.core.presentation.res.open_in_obtainium
+import zed.rainxch.githubstore.core.presentation.res.open_with_external_installer
 import zed.rainxch.githubstore.core.presentation.res.pause
 import zed.rainxch.githubstore.core.presentation.res.paused
 import zed.rainxch.githubstore.core.presentation.res.resume
 import zed.rainxch.githubstore.core.presentation.res.show_install_options
 import zed.rainxch.githubstore.core.presentation.res.unable_to_verify_attestation
 import zed.rainxch.githubstore.core.presentation.res.uninstall
-import zed.rainxch.githubstore.core.presentation.res.update_to_version
 import zed.rainxch.githubstore.core.presentation.res.updating
 import zed.rainxch.githubstore.core.presentation.res.verified_build
 import zed.rainxch.githubstore.core.presentation.res.verifying
@@ -119,9 +115,6 @@ fun SmartInstallButton(
 
     val normInstalled = installedApp?.installedVersion?.trim()?.takeIf { it.isNotBlank() }
     val normSelected = state.selectedRelease?.tagName?.trim()?.takeIf { it.isNotBlank() }
-    val displaySelected = normSelected?.let { tag ->
-        VersionMath.normalizeVersion(tag).takeIf { it.isNotBlank() } ?: tag
-    }
     val selectedIsTimestampTracked =
         normSelected != null &&
             (VersionMath.isTimestampTrackedTag(normSelected) ||
@@ -178,29 +171,7 @@ fun SmartInstallButton(
         else -> colors.onPrimary
     }
 
-    val buttonText = when {
-        !enabled && primaryAsset == null && !state.selectedHasDeviceBuild ->
-            stringResource(Res.string.no_build_for_this_device)
-        !enabled && primaryAsset == null -> stringResource(Res.string.not_available)
-        state.isPendingInstallReady -> stringResource(Res.string.install_ready)
-        showUpdateAffordance -> stringResource(
-            Res.string.update_to_version,
-            normSelected.orEmpty(),
-        )
-        isInstalled &&
-            normInstalled != null &&
-            normSelected != null &&
-            !VersionMath.isExactSameVersion(normInstalled, normSelected) -> {
-            stringResource(Res.string.install_version, displaySelected ?: normSelected)
-        }
-        normSelected != null &&
-            state.allReleases.firstOrNull()?.tagName?.let { latestTag ->
-                !VersionMath.isExactSameVersion(latestTag, normSelected)
-            } == true -> {
-            stringResource(Res.string.install_version, displaySelected ?: normSelected)
-        }
-        else -> stringResource(Res.string.install_latest)
-    }
+    val buttonText = stringResource(state.installButtonText(enabled, showUpdateAffordance))
 
     val showOptionsPill = state.isObtainiumEnabled && !isActiveDownload
 

@@ -30,6 +30,8 @@ import com.varabyte.kobweb.silk.style.layer.SilkLayer
 import com.varabyte.kobweb.silk.theme.colors.ColorMode
 import kotlinx.browser.document
 import kotlinx.browser.window
+import zed.rainxch.core.domain.model.appearance.ContentWidth
+import org.w3c.dom.HTMLElement
 import org.jetbrains.compose.web.css.px
 import org.koin.core.context.startKoin
 import zed.rainxch.auth.data.di.authModule
@@ -149,6 +151,9 @@ fun AppEntry(content: @Composable () -> Unit) {
         val look = Look.of(state, systemDark)
         LaunchedEffect(state.appLanguageTag) { SiteTexts.load(state.appLanguageTag) }
         remember(look, SiteTexts.language) { look.show(SiteTexts.language) }
+        remember(state.contentWidth) {
+            document.documentElement!!.unsafeCast<HTMLElement>().style.setProperty("--content-width-share", "${state.contentWidth.share}vw")
+        }
         CompositionLocalProvider(LocalLook provides look) {
             content()
             AppDialogs(state, viewModel::onAction)
@@ -181,3 +186,11 @@ private fun startApp() {
         )
     }
 }
+
+private val ContentWidth.share: Int
+    get() =
+        when (this) {
+            ContentWidth.COMPACT -> 55
+            ContentWidth.WIDE -> 75
+            ContentWidth.EXTRA_WIDE -> 95
+        }

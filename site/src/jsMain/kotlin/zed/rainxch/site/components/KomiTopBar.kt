@@ -21,6 +21,7 @@ import org.jetbrains.compose.web.dom.Header
 import org.jetbrains.compose.web.dom.Span
 import org.jetbrains.compose.web.dom.Text
 import zed.rainxch.core.presentation.texts.Texts
+import zed.rainxch.site.navigation.SiteRoutes
 import zed.rainxch.site.navigation.VisitedPages
 import zed.rainxch.site.resources.Icons
 import zed.rainxch.site.resources.stringResource
@@ -77,14 +78,37 @@ fun KomiTopBar(
     centerTitle: Boolean = false,
     leading: (@Composable () -> Unit)? = null,
     backTo: String? = null,
+    onBack: (() -> Unit)? = null,
     actions: (@Composable () -> Unit)? = null,
+    fab: (@Composable () -> Unit)? = null,
     below: @Composable () -> Unit = {},
+) {
+    val back: (@Composable () -> Unit)? = if (backTo == null && onBack == null) null else ({ BackButton(backTo ?: SiteRoutes.EXPLORE, onBack) })
+    // Away from the tabs, the Classic look has them at the bottom, and keeps the title only
+    val floating = back != null && !isManga()
+    if (!floating || title.isNotEmpty()) {
+        TitleBar(title, titleAccent, subtitle, compact, centerTitle, leading, back.takeUnless { floating }, actions.takeUnless { floating }, below)
+    }
+    if (floating) ActionBar(back, actions, fab)
+}
+
+@Composable
+private fun TitleBar(
+    title: String,
+    titleAccent: String?,
+    subtitle: String?,
+    compact: Boolean,
+    centerTitle: Boolean,
+    leading: (@Composable () -> Unit)?,
+    back: (@Composable () -> Unit)?,
+    actions: (@Composable () -> Unit)?,
+    below: @Composable () -> Unit,
 ) {
     val size = if (compact) Modifier.classNames("compact") else Modifier
     Header(TopBarStyle.toModifier().then(size).toAttrs()) {
         Div(TopBarRowStyle.toModifier().then(SpeedLinesStyle.toModifier()).then(size).toAttrs()) {
             leading?.invoke()
-            backTo?.let { BackButton(it) }
+            back?.invoke()
             Div(
                 Modifier
                     .display(DisplayStyle.Flex)
@@ -128,14 +152,18 @@ private fun TopBarTitle(
 
 /** Goes back in the history, or to [fallback] when the visitor came straight to this page. */
 @Composable
-fun BackButton(fallback: String) {
+fun BackButton(
+    fallback: String,
+    onBack: (() -> Unit)? = null,
+) {
     val router = rememberPageContext().router
-    KomiIconButton(
-        Icons.AutoMirrored.Filled.ArrowBack,
-        stringResource(Texts.navigate_back),
-        onClick = { if (VisitedPages.canGoBack) window.history.back() else router.navigateTo(fallback) },
-        variant = if (isManga()) ButtonVariant.Tonal else ButtonVariant.Text,
-    )
+    val back = onBack ?: { if (VisitedPages.canGoBack) window.history.back() else router.navigateTo(fallback) }
+    val label = stringResource(Texts.navigate_back)
+    if (isManga()) {
+        KomiIconButton(Icons.AutoMirrored.Filled.ArrowBack, label, back)
+    } else {
+        CookieButton(Icons.AutoMirrored.Rounded.ArrowBack, label, back)
+    }
 }
 
 /** A bar whose title is a search field. */

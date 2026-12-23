@@ -17,6 +17,7 @@ import zed.rainxch.core.presentation.texts.Texts
 import zed.rainxch.core.presentation.texts.getString
 import zed.rainxch.details.domain.repository.DetailsRepository
 import zed.rainxch.details.domain.repository.TranslationRepository
+import zed.rainxch.details.presentation.model.TranslatableText
 import zed.rainxch.details.presentation.model.SupportedLanguages
 import zed.rainxch.details.presentation.model.TranslationState
 
@@ -26,7 +27,8 @@ class MarkdownViewerViewModel(
     private val url: String,
     private val detailsRepository: DetailsRepository,
     private val translationRepository: TranslationRepository,
-) : ViewModel() {
+) : ViewModel(),
+    TranslatableText {
     private val _state =
         MutableStateFlow(
             MarkdownViewerState(
@@ -47,7 +49,7 @@ class MarkdownViewerViewModel(
         load()
     }
 
-    fun translate(targetLanguageCode: String) {
+    override fun translate(targetLanguageCode: String) {
         val markdown = _state.value.markdown
         if (markdown.isBlank()) return
         val displayName = SupportedLanguages.all.firstOrNull { it.code == targetLanguageCode }?.displayName
@@ -93,7 +95,7 @@ class MarkdownViewerViewModel(
         }
     }
 
-    fun toggleTranslation() {
+    override fun toggleTranslation() {
         _state.update {
             it.copy(
                 translation =
@@ -105,14 +107,14 @@ class MarkdownViewerViewModel(
         recompose()
     }
 
-    fun clearTranslation() {
+    override fun clearTranslation() {
         _state.update {
             it.copy(translation = TranslationState())
         }
         recompose()
     }
 
-    fun showLanguagePicker() {
+    override fun showLanguagePicker() {
         _state.update {
             it.copy(
                 isLanguagePickerVisible = true,
@@ -122,11 +124,11 @@ class MarkdownViewerViewModel(
         }
     }
 
-    fun dismissLanguagePicker() {
+    override fun dismissLanguagePicker() {
         _state.update { it.copy(isLanguagePickerVisible = false) }
     }
 
-    fun onLanguageQueryChange(query: String) {
+    override fun onLanguageQueryChange(query: String) {
         val filtered =
             if (query.isBlank()) {
                 SupportedLanguages.all

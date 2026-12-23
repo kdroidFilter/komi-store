@@ -3,6 +3,7 @@ package zed.rainxch.site.components
 import androidx.compose.runtime.Composable
 import com.varabyte.kobweb.compose.css.AlignItems
 import com.varabyte.kobweb.compose.css.JustifyContent
+import com.varabyte.kobweb.compose.css.JustifyItems
 import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.modifiers.*
 import com.varabyte.kobweb.compose.ui.thenIf
@@ -35,6 +36,15 @@ val IconButtonStyle =
         Modifier.display(DisplayStyle.Flex).alignItems(AlignItems.Center).justifyContent(JustifyContent.Center).flexShrink(0)
     }
 
+/** A button of the Classic floating bar. */
+@CssLayer("component-styles")
+val BarButtonStyle =
+    CssStyle {
+        base { Modifier.display(DisplayStyle.Grid).placeItems(AlignItems.Center, JustifyItems.Center).borderRadius(50.percent) }
+        cssRule(":disabled") { Modifier.opacity(0.38) }
+    }
+
+/** [href]: a page of the site, or another site's. */
 @Composable
 fun KomiIconButton(
     icon: IconData,
@@ -46,13 +56,19 @@ fun KomiIconButton(
     enabled: Boolean = true,
     href: String? = null,
 ) {
-    val face = buttonColors(variant, size.shadow, size.border).size(size.box.px).ariaLabel(label)
-    val target = IconButtonStyle.toModifier().size(maxOf(size.box, 44).px)
+    val inBar = LocalInBar.current
+    val box = if (inBar) 48 else size.box
+    val face =
+        (if (inBar) BarButtonStyle.toModifier().then(RippleStyle.toModifier()) else buttonColors(variant, size.shadow, size.border))
+            .size(box.px)
+            .ariaLabel(label)
+    val target = IconButtonStyle.toModifier().size(maxOf(box, 44).px)
+    val content = @Composable { KomiIcon(icon, size = (if (inBar) 24 else size.icon).px) }
     Tooltip(label, target.then(modifier)) {
-        if (href == null) {
-            PlainButton(onClick, face, enabled) { KomiIcon(icon, size = size.icon.px) }
-        } else {
-            SiteLink(href, face) { KomiIcon(icon, size = size.icon.px) }
+        when {
+            href == null -> PlainButton(onClick, face, enabled) { content() }
+            "://" in href -> ExternalLink(href, face) { content() }
+            else -> SiteLink(href, face) { content() }
         }
     }
 }

@@ -72,7 +72,7 @@ fun PageLayout(
     Div(ShellStyle.toModifier().toAttrs()) {
         Sidebar(path, unread)
         Div(PageAreaStyle.toModifier().thenIf(tab != null) { Modifier.classNames("tab") }.toAttrs()) {
-            FocusedMain(path) { PageEntryScope(content) }
+            FocusedMain(path, fullHeight = tab == null) { PageEntryScope(content) }
         }
         if (tab != null) {
             if (isManga()) BottomBar(tab, unread) else TabCard(tab, unread)
@@ -85,6 +85,7 @@ fun PageLayout(
 @Composable
 private fun FocusedMain(
     path: String,
+    fullHeight: Boolean,
     content: @Composable () -> Unit,
 ) {
     var main by remember { mutableStateOf<HTMLElement?>(null) }
@@ -97,6 +98,8 @@ private fun FocusedMain(
         Modifier
             .tabIndex(-1)
             .outline(0.px, LineStyle.None, Colors.Transparent)
+            // What hangs from the bottom of the page needs it whole
+            .thenIf(fullHeight) { Modifier.minHeight(100.vh) }
             .toAttrs {
                 ref {
                     main = it
@@ -139,10 +142,11 @@ private fun inkFilter(
 fun Screen(
     title: String,
     topBar: @Composable () -> Unit,
+    screentone: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     LaunchedEffect(title) { document.title = title }
-    Paper()
+    Paper(screentone)
     topBar()
     content()
 }
@@ -159,6 +163,8 @@ val PaperStyle =
     }
 
 @Composable
-fun Paper() {
-    Div(PaperStyle.toModifier().then(GridPaperStyle.toModifier()).ariaHidden().toAttrs())
+fun Paper(screentone: Boolean = false) {
+    Div(PaperStyle.toModifier().then(GridPaperStyle.toModifier()).ariaHidden().toAttrs()) {
+        if (screentone) Div(ScreentoneFillStyle.toModifier().toAttrs())
+    }
 }

@@ -30,7 +30,7 @@ import zed.rainxch.site.theme.Spring
 
 /** The browser's own: Kobweb's reads a property that Safari lacks. */
 @JsName("ResizeObserver")
-private external class NativeResizeObserver(
+external class NativeResizeObserver(
     callback: () -> Unit,
 ) {
     fun observe(element: Element)

@@ -1,7 +1,6 @@
 package zed.rainxch.details.presentation.components
 
 import androidx.compose.animation.animateContentSize
-import zed.rainxch.core.presentation.utils.formatFileSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,13 +17,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.UnfoldMore
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -44,7 +43,6 @@ import org.jetbrains.compose.resources.stringResource
 import zed.rainxch.core.domain.model.account.github.GithubAsset
 import zed.rainxch.core.domain.model.account.github.GithubUser
 import zed.rainxch.core.domain.model.installation.InstalledApp
-import zed.rainxch.core.domain.model.repository.DiscoveryPlatform
 import zed.rainxch.core.domain.utils.AssetOwnership
 import zed.rainxch.core.domain.utils.AssetVariant
 import zed.rainxch.core.presentation.components.buttons.KomiButton
@@ -62,7 +60,10 @@ import zed.rainxch.core.presentation.components.surfaces.KomiSurfaceElevation
 import zed.rainxch.core.presentation.components.text.KomiText
 import zed.rainxch.core.presentation.components.text.KomiTextRole
 import zed.rainxch.core.presentation.locals.LocalPersonality
+import zed.rainxch.core.presentation.texts.stringResource
+import zed.rainxch.core.presentation.utils.formatFileSize
 import zed.rainxch.details.presentation.DetailsAction
+import zed.rainxch.details.presentation.utils.assetSections
 import zed.rainxch.githubstore.core.presentation.res.*
 import zed.rainxch.githubstore.core.presentation.res.Res
 
@@ -252,17 +253,10 @@ private fun ReleaseAssetsItemsPicker(
                 )
             }
 
-            val groups = remember(crossPlatformAssets) {
-                crossPlatformAssets
-                    .groupBy {
-                        zed.rainxch.core.domain.utils.assetPlatformOf(it.name)
-                    }
-                    .filterKeys { it != null }
-                    .mapKeys { it.key!! }
-            }
             val installableIds = remember(assetsList) {
                 assetsList.map { it.id }.toSet()
             }
+            val sections = remember(crossPlatformAssets, installableIds) { assetSections(crossPlatformAssets, installableIds) }
             val variantStatuses = remember(assetsList, crossPlatformAssets, installedApps, selectedReleaseTag) {
                 (assetsList + crossPlatformAssets).mapNotNull { asset ->
                     AssetOwnership.variantStatus(asset.name, selectedReleaseTag, installedApps)?.let { asset.id to it }
@@ -286,28 +280,15 @@ private fun ReleaseAssetsItemsPicker(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
 
-                if (showAllPlatforms && groups.isNotEmpty()) {
+                if (showAllPlatforms && sections.isNotEmpty()) {
 
-                    val sectionOrder =
-                        listOf(
-                            DiscoveryPlatform.Android to Res.string.platform_section_android,
-                            DiscoveryPlatform.Windows to Res.string.platform_section_windows,
-                            DiscoveryPlatform.Macos to Res.string.platform_section_macos,
-                            DiscoveryPlatform.Linux to Res.string.platform_section_linux,
-                        ).sortedByDescending { (platform, _) ->
-                            groups[platform]?.any { it.id in installableIds } == true
-                        }
-                    sectionOrder.forEach { (platform, labelRes) ->
-                        val assets = groups[platform].orEmpty()
-                        if (assets.isEmpty()) return@forEach
-                        val isCurrentDevice =
-                            assets.any { it.id in installableIds }
-                        item(key = "section-${platform.name}") {
+                    sections.forEach { section ->
+                        item(key = "section-${section.platform.name}") {
                             PlatformSectionCard(
-                                platformLabel = stringResource(labelRes),
-                                isCurrentDevice = isCurrentDevice,
+                                platformLabel = stringResource(section.label),
+                                isCurrentDevice = section.isForDevice,
                                 installableIds = installableIds,
-                                assets = assets,
+                                assets = section.assets,
                                 selectedAsset = selectedAsset,
                                 pinnedVariant = pinnedVariant,
                                 variantStatuses = variantStatuses,

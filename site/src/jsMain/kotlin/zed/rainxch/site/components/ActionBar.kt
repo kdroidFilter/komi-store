@@ -65,6 +65,7 @@ val ActionPillStyle =
             .display(DisplayStyle.Flex)
             .alignItems(AlignItems.Center)
             .height(64.px)
+            .gap(8.px)
             .padding(leftRight = 8.px)
             .borderRadius(32.px)
             .backgroundColor(Palette.SurfaceContainerHigh.value())

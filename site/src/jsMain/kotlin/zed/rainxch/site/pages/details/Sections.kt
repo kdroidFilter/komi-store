@@ -208,7 +208,7 @@ internal fun AboutSection(
 ) {
     val router = rememberPageContext().router
     Section(Modifier.margin(top = 20.px).toAttrs()) {
-        Div(Modifier.display(DisplayStyle.Flex).alignItems(AlignItems.Center).gap(8.px).margin(bottom = 14.px).toAttrs()) {
+        Div(Modifier.display(DisplayStyle.Flex).alignItems(AlignItems.Center).gap(8.px).margin(bottom = 38.px).toAttrs()) {
             KomiText(stringResource(Texts.about_this_app), role = TextRole.SectionTitle, tag = "h2")
             language?.let { KomiText(it, role = TextRole.Caption, color = Palette.Outline.value()) }
         }

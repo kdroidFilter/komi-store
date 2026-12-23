@@ -28,6 +28,7 @@ import zed.rainxch.core.domain.model.account.github.GithubRelease
 import zed.rainxch.core.domain.model.account.github.isEffectivelyPreRelease
 import zed.rainxch.core.domain.model.account.github.preReleaseLabel
 import zed.rainxch.core.domain.model.repository.DiscoveryPlatform
+import zed.rainxch.core.domain.model.system.SystemArchitecture
 import zed.rainxch.core.domain.utils.VersionMath
 import zed.rainxch.core.domain.utils.assetPlatformOf
 import zed.rainxch.core.presentation.texts.TextKey
@@ -254,7 +255,7 @@ private fun DownloadButton(state: DetailsState) {
         val architecture = extractArchitectureFromName(asset.name)
         Div(Modifier.display(DisplayStyle.Flex).alignItems(AlignItems.Center).gap(4.px).opacity(0.78).toAttrs()) {
             KomiText(
-                "${architecture ?: state.systemArchitecture.name.lowercase()}  ·  ${formatFileSize(asset.size)}",
+                listOfNotNull(architecture ?: state.systemArchitecture.takeIf { it != SystemArchitecture.UNKNOWN }?.name?.lowercase(), formatFileSize(asset.size)).joinToString("  ·  "),
                 role = TextRole.Caption,
                 maxLines = 1,
             )

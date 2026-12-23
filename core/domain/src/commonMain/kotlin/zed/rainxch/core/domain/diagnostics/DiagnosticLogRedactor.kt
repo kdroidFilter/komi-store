@@ -7,14 +7,14 @@ object DiagnosticLogRedactor {
         "access_token|refresh_token|id_token|token|api_key|apikey|client_secret|password"
 
     private val authorizationHeader =
-        Regex("""(?i)\b(authorization\s*[:=]\s*)(bearer|token|basic)\s+([^\s,;\[\])}"']+)""")
+        Regex("""\b(authorization\s*[:=]\s*)(bearer|token|basic)\s+([^\s,;\[\])}"']+)""", RegexOption.IGNORE_CASE)
 
     private val tokenHeader =
-        Regex("""(?i)\b(x-github-token|x-access-token|x-auth-token|private-token)\s*[:=]\s*([^\s,;\[\])}"']+)""")
+        Regex("""\b(x-github-token|x-access-token|x-auth-token|private-token)\s*[:=]\s*([^\s,;\[\])}"']+)""", RegexOption.IGNORE_CASE)
 
-    private val bearerToken = Regex("""(?i)\bbearer\s+([A-Za-z0-9._~+/=-]{8,})""")
+    private val bearerToken = Regex("""\bbearer\s+([A-Za-z0-9._~+/=-]{8,})""", RegexOption.IGNORE_CASE)
 
-    private val credentialParameter = Regex("""(?i)\b($SECRET_PARAMETER_NAMES)=([^&\s'"\[\]()]+)""")
+    private val credentialParameter = Regex("""\b($SECRET_PARAMETER_NAMES)=([^&\s'"\[\]()]+)""", RegexOption.IGNORE_CASE)
 
     // GitHub tokens carry their own prefix, so they're caught even without a header or parameter name.
     private val githubToken = Regex("""\b(?:gh[pousr]_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{20,})""")

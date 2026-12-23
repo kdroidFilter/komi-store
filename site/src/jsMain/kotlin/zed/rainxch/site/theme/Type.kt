@@ -1,5 +1,6 @@
 package zed.rainxch.site.theme
 
+import kotlin.math.roundToInt
 import org.jetbrains.compose.web.css.*
 import org.jetbrains.compose.web.dom.Label
 
@@ -41,6 +42,9 @@ internal data class TypeStyle(
 ) {
     /** Both fonts of the texts are 1.36 times as high as their size. */
     val overflowsItsLine: Boolean get() = family == "body" && size * 1.36 > lineHeight
+
+    /** Compose never cuts the font for its line height, Material's titles have more than theirs. */
+    val drawnLineHeight: Int get() = if (family == "body") maxOf(lineHeight, (size * 1.364).roundToInt()) else lineHeight
 }
 
 private fun display(

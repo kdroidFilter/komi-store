@@ -24,9 +24,11 @@ kobweb {
         index {
             lang.set("en")
             description.set(siteDescription)
-            faviconPath.set("/app_icon.png")
+            faviconPath.set("/favicon.png")
             head.add {
                 meta("theme-color", "#F1EADC")
+                link(rel = "manifest", href = basePath.prependTo("/manifest.webmanifest"))
+                link(rel = "apple-touch-icon", href = basePath.prependTo("/icon-192.png"))
                 link(rel = "stylesheet", href = basePath.prependTo("/fonts/fonts.css"))
                 link(rel = "stylesheet", href = basePath.prependTo("/themes.css"))
                 script { unsafe { raw(file("head.js").readText()) } }
@@ -86,6 +88,15 @@ val copyAppFiles by tasks.registering(Sync::class) {
 
 kotlin {
     configAsKobwebApplication("komi")
+
+    js {
+        useEsModules()
+        compilerOptions {
+            target = "es2015"
+            // Without it a Long is an object, and each computation on a date makes several
+            freeCompilerArgs.add("-Xes-long-as-bigint")
+        }
+    }
 
     sourceSets {
         jsMain {

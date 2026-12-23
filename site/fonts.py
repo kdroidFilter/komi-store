@@ -14,20 +14,21 @@ SOURCE = ROOT.parent / "core/presentation/src/commonMain/composeResources/font"
 TARGET = ROOT / "src/jsMain/resources/public/fonts"
 
 LATIN = "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+2215,U+FEFF,U+FFFD"
-OTHERS = "U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02D9,U+02DB,U+02DD-1FFF,U+2070-20AB,U+20AD-2121,U+2123-218F,U+2194-2211"
+MORE_LATIN = "U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02D9,U+02DB,U+02DD-036F,U+1D00-1EFF,U+2070-20AB,U+20AD-2121,U+2123-218F,U+2194-2211"
+GREEK_CYRILLIC, REST = "U+0370-052F,U+1C80-1C8F,U+1F00-1FFF", "U+0530-1C7F,U+1C90-1CFF"
 ARABIC, INDIC = "U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF", "U+0900-09FF,U+200C-200D,U+20B9,U+25CC"
 
 # family, file, weights, alphabets. The Chinese, Japanese and Korean fonts weigh 8 to 18 MB: the system's are used
 FONTS = [
-    ("Anton", "anton_regular", "400", [LATIN, OTHERS]),
-    ("Noto Sans", "noto_sans", "400 700", [LATIN, OTHERS]),
+    ("Anton", "anton_regular", "400", [LATIN, MORE_LATIN, GREEK_CYRILLIC, REST]),
+    ("Noto Sans", "noto_sans", "400 700", [LATIN, MORE_LATIN, GREEK_CYRILLIC, REST]),
     ("Noto Sans", "noto_sans_arabic", "400 700", [ARABIC]),
     ("Noto Sans", "noto_sans_bengali", "400 700", [INDIC]),
     ("Noto Sans", "noto_sans_devanagari", "400 700", [INDIC]),
-    ("JetBrains Mono", "jetbrains_mono", "400", [LATIN, OTHERS]),
-    ("Nunito", "nunito", "400 900", [LATIN, OTHERS]),
-    ("Geist Mono", "geist_mono", "400 500", [LATIN, OTHERS]),
-    ("Oswald", "oswald", "400 700", [LATIN, OTHERS]),
+    ("JetBrains Mono", "jetbrains_mono", "400", [LATIN, MORE_LATIN, GREEK_CYRILLIC, REST]),
+    ("Nunito", "nunito", "400 900", [LATIN, MORE_LATIN, GREEK_CYRILLIC, REST]),
+    ("Geist Mono", "geist_mono", "400 500", [LATIN, MORE_LATIN, GREEK_CYRILLIC, REST]),
+    ("Oswald", "oswald", "400 700", [LATIN, MORE_LATIN, GREEK_CYRILLIC, REST]),
     ("Lalezar", "lalezar", "400", [ARABIC, LATIN]),
     ("Khand", "khand", "400 700", [INDIC, LATIN]),
     ("Baloo Da 2", "baloo_da_2", "400 700", [INDIC, LATIN]),
@@ -48,6 +49,8 @@ for family, file, weights, alphabets in FONTS:
         options = Options(flavor="woff2", layout_features=["*"], notdef_outline=True)
         subsetter = Subsetter(options)
         subsetter.populate(unicodes=codes(alphabet))
+        if not font.getBestCmap().keys() & set(codes(alphabet)):
+            continue
         subsetter.subset(font)
         if "fvar" in font:
             others = {axis.axisTag: axis.defaultValue for axis in font["fvar"].axes if axis.axisTag != "wght"}

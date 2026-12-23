@@ -5,7 +5,9 @@
 > The app's server answers its own addresses only, so this demo shows a recording of its answers (home, charts, a few
 > repositories); the rest is asked to GitHub, live. Run it: `./gradlew :site:kobwebStart`, then http://localhost:8503.
 > Export it under a path: `basePath: "komi-store"` under `site:` in `site/.kobweb/conf.yaml`, `:site:kobwebExport`, then
-> `node site/demo.mjs FIXTURES`.
+> `node site/demo.mjs FIXTURES`, `node site/prerender.mjs` (each page's content, to be read before the app has started) and
+> `node site/pwa.mjs` (installable, offline, each file cached under the hash of its content), in this order.
+> `node site/pwa.mjs check https://…/` compares what is online with it.
 
 <div align="center">
   <br/>

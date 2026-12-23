@@ -96,7 +96,11 @@ fun initSiteStyles(ctx: InitSilkContext) {
 
 private fun TypeStyle.toModifier(upper: Boolean) =
     Modifier.styleModifier {
-        property("font", "$weight ${size}px/${drawnLineHeight}px var(--font-$family)")
+        // Not the `font` shorthand: with a variable in it and `font-feature-settings` after it, the export writes it empty
+        property("font-family", "var(--font-$family)")
+        property("font-size", "${size}px")
+        property("line-height", "${drawnLineHeight}px")
+        property("font-weight", "$weight")
         property("letter-spacing", "${spacing}em")
         property("font-feature-settings", features)
         property("text-transform", if (upper) "uppercase" else "none")

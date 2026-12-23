@@ -20,6 +20,7 @@ import com.varabyte.kobweb.silk.style.toModifier
 import kotlinx.browser.window
 import org.jetbrains.compose.web.css.*
 import org.jetbrains.compose.web.dom.Div
+import org.jetbrains.compose.web.dom.Label
 import org.w3c.dom.HTMLElement
 import zed.rainxch.core.domain.isDesktop
 import zed.rainxch.core.presentation.utils.label

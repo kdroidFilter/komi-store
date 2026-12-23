@@ -7,7 +7,7 @@ import zed.rainxch.core.presentation.texts.stringResource
 fun formatCount(count: Int): String = formatCount(count.toLong())
 
 @Composable
-fun formatCount(count: Long): String = countText(count)?.let { stringResource(it) } ?: count.toString()
+fun formatCount(count: Long): String = shortCount(count)?.let { stringResource(it) } ?: count.toString()
 
 fun formatCompactCount(count: Long): String =
     when {

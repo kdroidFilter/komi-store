@@ -42,6 +42,13 @@ object Palette {
 
 /** The colors only Material's components of the Classic look use. */
 object Material {
+    val Primary by StyleVariable<CSSColorValue>(prefix = "m3")
+    val Secondary by StyleVariable<CSSColorValue>(prefix = "m3")
+    val Tertiary by StyleVariable<CSSColorValue>(prefix = "m3")
+    val Error by StyleVariable<CSSColorValue>(prefix = "m3")
+    val PrimaryContainer by StyleVariable<CSSColorValue>(prefix = "m3")
+    val OnPrimaryContainer by StyleVariable<CSSColorValue>(prefix = "m3")
+    val SurfaceContainerHigh by StyleVariable<CSSColorValue>(prefix = "m3")
     val SecondaryContainer by StyleVariable<CSSColorValue>(prefix = "m3")
     val OnSecondaryContainer by StyleVariable<CSSColorValue>(prefix = "m3")
     val Surface by StyleVariable<CSSColorValue>(prefix = "m3")

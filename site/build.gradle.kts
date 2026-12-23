@@ -113,6 +113,8 @@ kotlin {
                 implementation(libs.bundles.ktor.common)
                 implementation(libs.kotlinx.datetime)
                 implementation(libs.markdown.parser)
+                implementation(libs.highlights)
+                implementation(libs.material.color.utilities)
             }
         }
     }

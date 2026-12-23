@@ -16,6 +16,7 @@ import zed.rainxch.core.presentation.utils.label
 import zed.rainxch.site.resources.IconData
 import zed.rainxch.site.theme.Palette
 import zed.rainxch.site.theme.classic
+import zed.rainxch.site.theme.isManga
 
 enum class IconButtonSize(
     internal val box: Int,

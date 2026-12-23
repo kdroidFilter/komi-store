@@ -51,6 +51,7 @@ kotlin {
                 implementation(libs.bundles.ktor.common)
                 implementation(libs.touchlab.kermit)
                 implementation(libs.markdown.parser)
+                implementation(libs.highlights)
             }
         }
         jvmTest {

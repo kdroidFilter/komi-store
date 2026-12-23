@@ -28,6 +28,7 @@ import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.selectors.focus
 import com.varabyte.kobweb.silk.style.toModifier
 import kotlin.js.json
+import kotlinx.browser.document
 import org.jetbrains.compose.web.attributes.InputType
 import org.jetbrains.compose.web.attributes.autoFocus
 import org.jetbrains.compose.web.attributes.placeholder
@@ -236,6 +237,7 @@ fun KomiTextField(
     val id = remember { "field-${++lastFieldId}" }
     var input by remember { mutableStateOf<HTMLElement?>(null) }
     var visible by remember { mutableStateOf(false) }
+    val typed = remember { arrayOf(value) }
     val supporting = error ?: helper
 
     Div(
@@ -281,10 +283,7 @@ fun KomiTextField(
                         if (supporting != null) attr("aria-describedby", "$id-help")
                         ref {
                             input = it as HTMLElement
-                            if (autoFocus) {
-                                it.asDynamic().focus(json("preventScroll" to true))
-                                it.asDynamic().setSelectionRange(value.length, value.length)
-                            }
+                            if (autoFocus) it.asDynamic().focus(json("preventScroll" to true))
                             onDispose { input = null }
                         }
                     }
@@ -293,14 +292,20 @@ fun KomiTextField(
                 TextArea(attrs = look.toAttrs {
                     defaultValue(value)
                     style { property("min-height", "calc(${rows}lh + ${padding}px)") } // `field-sizing` makes the browser forget its rows
-                    onInput { onValueChange(it.value) }
+                    onInput {
+                        typed[0] = it.value
+                        onValueChange(it.value)
+                    }
                 })
             } else {
                 Input(if (password && !visible) InputType.Password else type, look.toAttrs {
                     defaultValue(value)
                     if (password) attr("autocomplete", "off")
                     if (password || type != InputType.Text) attr("spellcheck", "false")
-                    onInput { onValueChange(it.value) }
+                    onInput {
+                        typed[0] = it.value
+                        onValueChange(it.value)
+                    }
                     onKeyDown { if (it.key == "Enter" && !it.isComposing) onCommit?.invoke() }
                 })
             }
@@ -326,6 +331,9 @@ fun KomiTextField(
     LaunchedEffect(input, value) {
         val field = input.asDynamic() ?: return@LaunchedEffect
         if (field.value != value) field.value = value
+        // A text that comes while the field has the focus, from the address: the browser leaves the caret at its start
+        if (value != typed[0] && document.activeElement == input) field.setSelectionRange(value.length, value.length)
+        typed[0] = value
     }
 }
 

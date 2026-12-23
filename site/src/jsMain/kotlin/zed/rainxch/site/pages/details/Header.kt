@@ -117,13 +117,17 @@ internal fun DetailsHeader(
         }
         KomiText(repository.description ?: stringResource(Texts.no_description), color = Palette.OnSurfaceVariant.value(), tag = "p")
         val appLabel = state.selectedAppLabel
-        if (repository.isFork || appLabel != null) {
-            Div(Modifier.display(DisplayStyle.Flex).flexWrap(FlexWrap.Wrap).gap(8.px).toAttrs()) {
-                appLabel?.let { KomiChip(it, kind = ChipKind.Tonal, small = true, icon = Icons.Filled.UnfoldMore) { onAction(DetailsAction.ToggleVersionPicker) } }
-                if (repository.isFork) KomiChip(stringResource(Texts.forked_repository), kind = ChipKind.Tonal, small = true, icon = Icons.AutoMirrored.Filled.CallSplit)
+        if (appLabel == null && !repository.isFork && state.platformReleases.isEmpty()) return@Header
+        // Classic's chips already have the finger's margin around them
+        Div(Modifier.display(DisplayStyle.Flex).flexDirection(FlexDirection.Column).alignItems(AlignItems.FlexStart).gap(if (manga) 8.px else 0.px).toAttrs()) {
+            appLabel?.let {
+                KomiChip(it, kind = if (manga) ChipKind.Filter else ChipKind.Tonal, small = true, selected = true, icon = Icons.Filled.UnfoldMore) {
+                    onAction(DetailsAction.ToggleVersionPicker)
+                }
             }
+            if (repository.isFork) KomiChip(stringResource(Texts.forked_repository), kind = ChipKind.Tonal, small = true, icon = Icons.AutoMirrored.Filled.CallSplit)
+            if (state.platformReleases.isNotEmpty()) PlatformDock(state.platformReleases, state.devicePlatform) { onAction(DetailsAction.OnPlatformChipClick(it)) }
         }
-        if (state.platformReleases.isNotEmpty()) PlatformDock(state.platformReleases, state.devicePlatform) { onAction(DetailsAction.OnPlatformChipClick(it)) }
     }
 }
 
@@ -157,7 +161,7 @@ private val TileCorners = Spring(stiffness = 800.0, damping = 0.6)
 
 val PlatformDockStyle =
     CssStyle {
-        base { Modifier.display(DisplayStyle.Flex) }
+        base { Modifier.display(DisplayStyle.Flex).width(100.percent) }
         manga { Modifier.gap(8.px) }
         classic { Modifier.gap(2.px) }
     }

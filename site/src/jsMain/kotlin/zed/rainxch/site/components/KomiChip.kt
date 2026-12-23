@@ -121,7 +121,7 @@ fun KomiChip(
     onClick: (() -> Unit)? = null,
 ) {
     val filter = kind == ChipKind.Filter || kind == ChipKind.Input
-    val defaultSize = if (small) 13 + (if (filter) 1 else 0) else 14 + (if (filter) 2 else 0)
+    val defaultSize = if (!isManga()) 18 else if (small) 13 + (if (filter) 1 else 0) else 14 + (if (filter) 2 else 0)
     val look =
         ChipStyle
             .toModifier()

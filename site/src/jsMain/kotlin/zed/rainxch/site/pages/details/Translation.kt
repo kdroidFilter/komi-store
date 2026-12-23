@@ -102,7 +102,7 @@ internal fun TranslationCard(
                     fullWidth = true,
                 )
 
-            else -> KomiButton({ text.translate(target) }, stringResource(Texts.translation_card_translate_to, targetName), button, fullWidth = true)
+            else -> KomiButton({ text.translate(target) }, stringResource(Texts.translation_card_translate_to, targetName), button, fullWidth = true, leadingIcon = Icons.Outlined.Translate)
         }
         state.error?.let { error ->
             Div(Modifier.display(DisplayStyle.Flex).alignItems(AlignItems.Center).gap(8.px).margin(top = 10.px).toAttrs()) {

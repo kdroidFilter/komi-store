@@ -89,7 +89,7 @@ fun RepoCard(
                 }
             },
     ) {
-        Div(Modifier.position(Position.Relative).display(DisplayStyle.Flex).alignItems(AlignItems.FlexStart).gap(12.px).toAttrs { classes("card-head") }) {
+        Div(Modifier.display(DisplayStyle.Flex).alignItems(AlignItems.FlexStart).gap(12.px).toAttrs()) {
             Avatar(repo.owner.avatarUrl, repo.name, if (compact) 40 else 60)
             Div(Modifier.flex(1, 1, 0.px).minWidth(0.px).toAttrs()) {
                 RepoTitle(repo, onOpen)

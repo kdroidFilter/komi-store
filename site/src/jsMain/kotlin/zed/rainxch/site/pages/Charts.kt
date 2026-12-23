@@ -51,7 +51,7 @@ fun ChartsPage() {
             HomeEvent.OnScrollToListTop -> window.scrollTo(ScrollToOptions(top = 0.0, behavior = ScrollBehavior.SMOOTH))
         }
     }
-    ListDetail(listDetail) {
+    ListDetail(listDetail, narrow = true) {
         Screen(
             title = "${stringResource(Texts.bottom_nav_top_charts_title)} | Komi Store",
             topBar = {

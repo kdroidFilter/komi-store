@@ -58,7 +58,7 @@ val TooltipTextStyle =
 
 @InitSilk
 fun initTooltip(ctx: InitSilkContext) {
-    ctx.stylesheet.registerStyle(".tooltip:hover > .tooltip-text, .tooltip:has(:focus-visible) > .tooltip-text") {
+    ctx.stylesheet.registerStyle(".tooltip:hover:not(.pressed) > .tooltip-text, .tooltip:has(:focus-visible) > .tooltip-text") {
         // A tap leaves no hover behind
         cssRule(CSSMediaQuery.Raw("(hover: hover)"), "") {
             Modifier.visibility(Visibility.Visible).opacity(1).scale(1).transition(
@@ -78,7 +78,9 @@ fun Tooltip(
 ) {
     Div(
         TooltipStyle.toModifier().then(modifier).toAttrs {
-            onMouseEnter { (it.currentTarget as HTMLElement).placeLabel() }
+            onMouseEnter { (it.currentTarget as HTMLElement).run { placeLabel(); classList.remove("pressed") } }
+            // It leaves with the click, and comes back with the next visit of the pointer
+            onMouseDown { (it.currentTarget as HTMLElement).classList.add("pressed") }
             onFocusIn { (it.currentTarget as HTMLElement).placeLabel() }
         },
     ) {

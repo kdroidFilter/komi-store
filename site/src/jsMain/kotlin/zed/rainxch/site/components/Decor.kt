@@ -155,3 +155,9 @@ val SpeedLinesStyle =
                 }
         }
     }
+
+/** `screentoneFill`: an even field of dots over a whole surface. */
+val ScreentoneFillStyle =
+    CssStyle {
+        manga { Modifier.cover().opacity(Palette.ScreentoneOpacity.value()).dots(Palette.OnSurface.value(), 1.0, 6.0) }
+    }

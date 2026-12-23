@@ -167,7 +167,7 @@ fun HostTokensRoot(
                 }
                 state.tokens.isEmpty() -> {
                     EmptyStatePicker(
-                        presetForges = visiblePresetForges(state),
+                        presetForges = state.visiblePresetForges,
                         onPickPreset = { kind -> viewModel.onAction(HostTokensAction.OnPickPresetForge(kind)) },
                         onPickOther = { viewModel.onAction(HostTokensAction.OnPickOtherForge) },
                         onOpenTokenCreationPage = { kind ->
@@ -207,7 +207,7 @@ fun HostTokensRoot(
         DraftMode.Closed -> Unit
         DraftMode.Picker -> {
             PickerDialog(
-                presetForges = visiblePresetForges(state),
+                presetForges = state.visiblePresetForges,
                 onPickPreset = { kind -> viewModel.onAction(HostTokensAction.OnPickPresetForge(kind)) },
                 onPickOther = { viewModel.onAction(HostTokensAction.OnPickOtherForge) },
                 onOpenTokenCreationPage = { kind ->
@@ -222,18 +222,6 @@ fun HostTokensRoot(
                 replacingExisting = mode.replacingExisting,
                 onAction = viewModel::onAction,
             )
-        }
-    }
-}
-
-private fun visiblePresetForges(state: HostTokensState): List<ForgeKind> {
-
-    val storedHosts = state.tokens.map { it.host }.toSet()
-    return ForgeKind.entries.filter { kind ->
-        when {
-            kind.tokenHost in storedHosts -> true
-            kind == ForgeKind.GITHUB && state.isOAuthSignedInToGithub -> false
-            else -> true
         }
     }
 }

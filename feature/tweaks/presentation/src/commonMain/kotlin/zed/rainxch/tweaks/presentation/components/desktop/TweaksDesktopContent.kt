@@ -28,39 +28,27 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
+import zed.rainxch.core.domain.model.appearance.AccentId
+import zed.rainxch.core.domain.model.appearance.AppPersonality
 import zed.rainxch.core.presentation.components.buttons.KomiIconButton
 import zed.rainxch.core.presentation.components.text.KomiText
 import zed.rainxch.core.presentation.components.text.KomiTextRole
 import zed.rainxch.core.presentation.locals.LocalPersonality
 import zed.rainxch.core.presentation.personality.MangaPersonality
-import zed.rainxch.core.domain.model.appearance.AccentId
 import zed.rainxch.core.presentation.personality.manga.decoration.gridPaper
 import zed.rainxch.core.presentation.personality.manga.decoration.hardShadow
+import zed.rainxch.core.presentation.texts.stringResource
 import zed.rainxch.githubstore.core.presentation.res.Res
-import zed.rainxch.githubstore.core.presentation.res.section_app_block
-import zed.rainxch.githubstore.core.presentation.res.section_connectivity
-import zed.rainxch.githubstore.core.presentation.res.section_look_and_feel
-import zed.rainxch.githubstore.core.presentation.res.section_privacy_and_data
-import zed.rainxch.githubstore.core.presentation.res.tweaks_title
 import zed.rainxch.githubstore.core.presentation.res.navigate_back
+import zed.rainxch.githubstore.core.presentation.res.tweaks_title
 import zed.rainxch.tweaks.presentation.TweaksAction
 import zed.rainxch.tweaks.presentation.TweaksState
-import zed.rainxch.core.domain.model.appearance.AppPersonality
 import zed.rainxch.tweaks.presentation.components.sections.appSection
-import zed.rainxch.tweaks.presentation.components.shell.TweaksDecorSlot
-import zed.rainxch.tweaks.presentation.components.shell.tweaksKicker
 import zed.rainxch.tweaks.presentation.components.sections.connectivitySection
 import zed.rainxch.tweaks.presentation.components.sections.lookAndFeelSection
 import zed.rainxch.tweaks.presentation.components.sections.privacySection
-
-@Composable
-private fun DesktopSection.label(): String =
-    when (this) {
-        DesktopSection.LOOK -> stringResource(Res.string.section_look_and_feel)
-        DesktopSection.CONNECTIVITY -> stringResource(Res.string.section_connectivity)
-        DesktopSection.PRIVACY -> stringResource(Res.string.section_privacy_and_data)
-        DesktopSection.APP -> stringResource(Res.string.section_app_block)
-    }
+import zed.rainxch.tweaks.presentation.components.shell.TweaksDecorSlot
+import zed.rainxch.tweaks.presentation.components.shell.tweaksKicker
 
 @Composable
 fun TweaksDesktopContent(
@@ -126,7 +114,7 @@ fun TweaksDesktopContent(
             }
             DesktopSection.entries.forEach { entry ->
                 NavRow(
-                    label = entry.label(),
+                    label = stringResource(entry.label),
                     kicker = tweaksKicker(entry.slot),
                     active = state.desktopSection == entry,
                     onClick = { onAction(TweaksAction.OnDesktopSectionSelected(entry)) },

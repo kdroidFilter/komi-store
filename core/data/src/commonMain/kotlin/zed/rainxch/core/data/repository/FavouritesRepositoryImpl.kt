@@ -3,15 +3,15 @@ package zed.rainxch.core.data.repository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import zed.rainxch.core.data.local.db.dao.FavoriteRepoDao
-import zed.rainxch.core.data.local.db.dao.InstalledAppDao
 import zed.rainxch.core.data.mappers.toDomain
 import zed.rainxch.core.data.mappers.toEntity
 import zed.rainxch.core.domain.model.repository.FavoriteRepo
+import zed.rainxch.core.domain.repository.InstalledAppsRepository
 import zed.rainxch.core.domain.repository.FavouritesRepository
 
 class FavouritesRepositoryImpl(
     private val favoriteRepoDao: FavoriteRepoDao,
-    private val installedAppsDao: InstalledAppDao,
+    private val installedAppsRepository: InstalledAppsRepository,
 ) : FavouritesRepository {
     override fun getAllFavorites(): Flow<List<FavoriteRepo>> =
         favoriteRepoDao
@@ -25,7 +25,7 @@ class FavouritesRepositoryImpl(
     override suspend fun isFavoriteSync(repoId: Long): Boolean = favoriteRepoDao.isFavoriteSync(repoId)
 
     suspend fun addFavorite(repo: FavoriteRepo) {
-        val installedApps = installedAppsDao.getAppsByRepoId(repo.repoId)
+        val installedApps = installedAppsRepository.getAppsByRepoId(repo.repoId)
         val firstInstalled = installedApps.firstOrNull { !it.isPendingInstall }
         favoriteRepoDao.insertFavorite(
             repo

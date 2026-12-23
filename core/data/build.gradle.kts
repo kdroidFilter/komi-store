@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.convention.kmp.library)
+    alias(libs.plugins.convention.web)
     alias(libs.plugins.convention.room)
     alias(libs.plugins.convention.buildkonfig)
 }
@@ -20,8 +21,21 @@ kotlin {
 
                 implementation(libs.ksafe)
 
+                implementation(libs.datastore.core)
+                implementation(libs.datastore.preferences.core)
+            }
+        }
+
+        named("localMain") {
+            dependencies {
                 implementation(libs.datastore)
                 implementation(libs.datastore.preferences)
+            }
+        }
+
+        jsMain {
+            dependencies {
+                implementation(libs.ktor.client.js)
             }
         }
 

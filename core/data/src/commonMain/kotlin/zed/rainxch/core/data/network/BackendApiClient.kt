@@ -47,6 +47,7 @@ import zed.rainxch.core.data.dto.SigningFingerprintSeedResponse
 import zed.rainxch.core.data.dto.UserProfileNetwork
 import zed.rainxch.core.domain.model.settings.ProxyConfig
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.concurrent.Volatile
 
 class BackendApiClient(
     proxyConfigFlow: StateFlow<ProxyConfig>,

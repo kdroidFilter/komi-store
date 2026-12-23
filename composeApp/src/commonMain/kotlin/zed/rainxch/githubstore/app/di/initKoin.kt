@@ -7,6 +7,7 @@ import zed.rainxch.auth.data.di.authModule
 import zed.rainxch.core.data.di.coreModule
 import zed.rainxch.core.data.di.corePlatformModule
 import zed.rainxch.core.data.di.databaseModule
+import zed.rainxch.core.data.di.installedAppsModule
 import zed.rainxch.core.data.di.networkModule
 import zed.rainxch.details.data.di.detailsModule
 import zed.rainxch.devprofile.data.di.devProfileModule
@@ -24,6 +25,7 @@ fun initKoin(config: KoinAppDeclaration? = null) {
             coreModule,
             networkModule,
             databaseModule,
+            installedAppsModule,
             viewModelsModule,
             whatsNewModule,
             appsModule,

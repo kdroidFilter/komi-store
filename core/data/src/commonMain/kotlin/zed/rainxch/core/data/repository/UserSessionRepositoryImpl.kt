@@ -1,12 +1,12 @@
 package zed.rainxch.core.data.repository
 
+import zed.rainxch.core.domain.utils.ioDispatcher
 import kotlinx.coroutines.CancellationException
 import co.touchlab.kermit.Logger
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.http.HttpHeaders
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -29,6 +29,7 @@ import zed.rainxch.core.domain.model.account.UserProfile
 import zed.rainxch.core.domain.repository.UserSessionRepository
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
+import kotlin.concurrent.Volatile
 
 @OptIn(ExperimentalTime::class)
 class UserSessionRepositoryImpl(
@@ -157,7 +158,7 @@ class UserSessionRepositoryImpl(
                 emit(null)
             }
         }
-    }.flowOn(Dispatchers.IO)
+    }.flowOn(ioDispatcher)
 
     override suspend fun notifySessionExpired(tokenKey: String?) {
         if (tokenKey.isNullOrEmpty()) return

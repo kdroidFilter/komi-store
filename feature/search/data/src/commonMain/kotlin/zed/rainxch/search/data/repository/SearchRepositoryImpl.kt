@@ -1,11 +1,11 @@
 package zed.rainxch.search.data.repository
 
+import zed.rainxch.core.domain.utils.ioDispatcher
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
@@ -115,7 +115,7 @@ class SearchRepositoryImpl(
             }
 
             fallbackGithubSearch(query, platform, language, sortBy, sortOrder, page, cacheKey, privateMatches)
-        }.flowOn(Dispatchers.IO)
+        }.flowOn(ioDispatcher)
 
     private suspend fun isSignedIn(): Boolean =
         try {

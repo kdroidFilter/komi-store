@@ -1,8 +1,8 @@
 package zed.rainxch.core.data.download
 
+import zed.rainxch.core.domain.utils.ioDispatcher
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
@@ -54,5 +54,5 @@ class MultiSourceDownloaderImpl(
             downloader
                 .download(directUrl, suggestedFileName, bypassMirror = true, identity = identity)
                 .collect { send(it) }
-        }.flowOn(Dispatchers.IO)
+        }.flowOn(ioDispatcher)
 }

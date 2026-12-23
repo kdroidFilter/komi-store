@@ -1,5 +1,6 @@
 package zed.rainxch.core.data.repository
 
+import zed.rainxch.core.domain.utils.currentTimeMillis
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import zed.rainxch.core.data.local.db.dao.SeenRepoDao
@@ -48,7 +49,7 @@ class SeenReposRepositoryImpl(
                 repoDescription = repoDescription,
                 primaryLanguage = primaryLanguage,
                 repoUrl = repoUrl,
-                seenAt = System.currentTimeMillis(),
+                seenAt = currentTimeMillis(),
             ),
         )
     }

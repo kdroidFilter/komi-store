@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import zed.rainxch.core.domain.model.settings.ProxyConfig
+import kotlin.concurrent.Volatile
 
 class TranslationClientProvider(
     proxyConfigFlow: StateFlow<ProxyConfig>,

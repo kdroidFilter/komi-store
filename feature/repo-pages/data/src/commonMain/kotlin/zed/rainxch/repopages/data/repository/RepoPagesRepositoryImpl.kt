@@ -1,5 +1,6 @@
 package zed.rainxch.repopages.data.repository
 
+import zed.rainxch.core.domain.utils.ioDispatcher
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
@@ -11,7 +12,6 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
@@ -56,7 +56,7 @@ class RepoPagesRepositoryImpl(
         state: IssueState,
         page: Int,
     ): Result<IssuesPage> =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             try {
                 val response =
                     httpClient.get("/repos/$owner/$repo/issues") {
@@ -89,7 +89,7 @@ class RepoPagesRepositoryImpl(
         repo: String,
         number: Int,
     ): Result<RepoIssueDetail> =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             try {
                 coroutineScope {
                     val issueDeferred =
@@ -149,7 +149,7 @@ class RepoPagesRepositoryImpl(
         owner: String,
         repo: String,
     ): Result<SecurityOverview> =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             try {
                 coroutineScope {
                     val advisoriesDeferred = async { fetchAdvisories(owner, repo) }
@@ -225,7 +225,7 @@ class RepoPagesRepositoryImpl(
         number: Int,
         body: String,
     ): Result<IssueComment> =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             try {
                 val response =
                     httpClient.post("/repos/$owner/$repo/issues/$number/comments") {
@@ -255,7 +255,7 @@ class RepoPagesRepositoryImpl(
         title: String,
         body: String,
     ): Result<Int> =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             try {
                 val response =
                     httpClient.post("/repos/$owner/$repo/issues") {
@@ -292,7 +292,7 @@ class RepoPagesRepositoryImpl(
     ): Result<Boolean> = postReaction("/repos/$owner/$repo/issues/comments/$commentId/reactions")
 
     private suspend fun postReaction(path: String): Result<Boolean> =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             try {
                 val response =
                     httpClient.post(path) {
@@ -319,7 +319,7 @@ class RepoPagesRepositoryImpl(
         state: IssueState,
         page: Int,
     ): Result<List<RepoPullRequest>> =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             try {
                 val response =
                     httpClient.get("/repos/$owner/$repo/pulls") {

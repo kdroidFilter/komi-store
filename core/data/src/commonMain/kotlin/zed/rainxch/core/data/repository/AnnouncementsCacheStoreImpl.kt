@@ -21,6 +21,7 @@ import zed.rainxch.core.data.secure.safeGet
 import zed.rainxch.core.data.secure.safeGetFlow
 import zed.rainxch.core.data.secure.safePut
 import zed.rainxch.core.domain.repository.AnnouncementsCacheStore
+import kotlin.concurrent.Volatile
 
 class AnnouncementsCacheStoreImpl(
     private val ksafe: KSafe,

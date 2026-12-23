@@ -1,5 +1,6 @@
 package zed.rainxch.apps.presentation.import
 
+import zed.rainxch.core.domain.utils.currentTimeMillis
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.collections.immutable.persistentListOf
@@ -229,7 +230,7 @@ class ExternalImportViewModel(
                         it.copy(
                             phase = ImportPhase.Scanning,
                             errorMessage = null,
-                            scanStartedAtMs = System.currentTimeMillis(),
+                            scanStartedAtMs = currentTimeMillis(),
                             isSkipAvailable = false,
                         )
                     }

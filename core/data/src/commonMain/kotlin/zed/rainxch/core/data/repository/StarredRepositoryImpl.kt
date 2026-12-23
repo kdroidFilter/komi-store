@@ -2,6 +2,7 @@
 
 package zed.rainxch.core.data.repository
 
+import zed.rainxch.core.domain.utils.ioDispatcher
 import co.touchlab.kermit.Logger
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -12,7 +13,6 @@ import io.ktor.client.request.parameter
 import io.ktor.client.request.put
 import io.ktor.http.HttpHeaders
 import io.ktor.http.isSuccess
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -26,7 +26,6 @@ import kotlinx.serialization.Serializable
 import zed.rainxch.core.data.dto.GitHubStarredResponse
 import zed.rainxch.core.data.dto.GitHubStarredResponseWithTimestamp
 import zed.rainxch.core.data.dto.parseStarredPage
-import zed.rainxch.core.data.local.db.dao.InstalledAppDao
 import zed.rainxch.core.data.local.db.dao.StarredRepoDao
 import zed.rainxch.core.data.mappers.toDomain
 import zed.rainxch.core.data.mappers.toEntity
@@ -34,6 +33,7 @@ import zed.rainxch.core.data.network.GitHubClientProvider
 import zed.rainxch.core.data.network.gitHubJson
 import zed.rainxch.core.domain.model.error.RateLimitException
 import zed.rainxch.core.domain.model.system.Platform
+import zed.rainxch.core.domain.repository.InstalledAppsRepository
 import zed.rainxch.core.domain.repository.StarredRepository
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Clock
@@ -42,7 +42,7 @@ import kotlin.time.Instant
 
 class StarredRepositoryImpl(
     private val starredRepoDao: StarredRepoDao,
-    private val installedAppsDao: InstalledAppDao,
+    private val installedAppsRepository: InstalledAppsRepository,
     private val platform: Platform,
     private val clientProvider: GitHubClientProvider,
     private val backendApiClient: zed.rainxch.core.data.network.BackendApiClient,
@@ -66,7 +66,7 @@ class StarredRepositoryImpl(
         repo: String,
         starred: Boolean,
     ): Result<Unit> =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             try {
                 val response =
                     if (starred) {
@@ -101,7 +101,7 @@ class StarredRepositoryImpl(
     override suspend fun fetchStarredForUsername(
         username: String,
     ): Result<List<zed.rainxch.core.domain.model.repository.StarredRepository>> =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             try {
                 val sanitized = username.trim().trimStart('@')
                 if (sanitized.isEmpty()) {
@@ -148,7 +148,7 @@ class StarredRepositoryImpl(
                                         val release =
                                             checkForValidAssets(repo.owner.login, repo.name, ::matchesAnyPlatform)
                                                 ?: return@withPermit null
-                                        val installedApps = installedAppsDao.getAppsByRepoId(repo.id)
+                                        val installedApps = installedAppsRepository.getAppsByRepoId(repo.id)
                                         val firstInstalled =
                                             installedApps.firstOrNull { !it.isPendingInstall }
                                         zed.rainxch.core.domain.model.repository.StarredRepository(
@@ -196,7 +196,7 @@ class StarredRepositoryImpl(
     }
 
     override suspend fun syncStarredRepos(forceRefresh: Boolean): Result<Unit> =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             try {
                 if (!forceRefresh && !needsSync()) {
                     return@withContext Result.success(Unit)
@@ -245,7 +245,7 @@ class StarredRepositoryImpl(
                             async {
                                 semaphore.withPermit {
                                     val release = checkForValidAssets(repo.owner.login, repo.name)
-                                    val installedApps = installedAppsDao.getAppsByRepoId(repo.id)
+                                    val installedApps = installedAppsRepository.getAppsByRepoId(repo.id)
                                     val firstInstalled = installedApps.firstOrNull { !it.isPendingInstall }
 
                                     zed.rainxch.core.domain.model.repository.StarredRepository(

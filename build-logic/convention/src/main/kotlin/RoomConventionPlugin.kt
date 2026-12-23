@@ -18,8 +18,10 @@ class RoomConventionPlugin : Plugin<Project> {
             }
 
             dependencies {
-                "commonMainApi"(libs.findLibrary("androidx-room-runtime").get())
-                "commonMainApi"(libs.findLibrary("sqlite-bundled").get())
+                // The annotations alone exist in the browser
+                "commonMainApi"(libs.findLibrary("androidx-room-common").get())
+                "localMainApi"(libs.findLibrary("androidx-room-runtime").get())
+                "localMainApi"(libs.findLibrary("sqlite-bundled").get())
                 "kspAndroid"(libs.findLibrary("androidx-room-compiler").get())
                 "kspJvm"(libs.findLibrary("androidx-room-compiler").get())
             }

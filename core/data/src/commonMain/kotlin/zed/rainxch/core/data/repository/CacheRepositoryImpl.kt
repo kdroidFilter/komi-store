@@ -1,6 +1,6 @@
 package zed.rainxch.core.data.repository
 
-import kotlinx.coroutines.Dispatchers
+import zed.rainxch.core.domain.utils.ioDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
@@ -18,7 +18,7 @@ class CacheRepositoryImpl(
         flow {
             val sizeBytes = fileLocationsProvider.getCacheSizeBytes()
             emit(sizeBytes)
-        }.flowOn(Dispatchers.IO)
+        }.flowOn(ioDispatcher)
 
     override suspend fun clearCache() {
         fileLocationsProvider.clearCacheFiles()

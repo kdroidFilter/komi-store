@@ -1,6 +1,13 @@
 package zed.rainxch.core.data.services
 
 import co.touchlab.kermit.Logger
+import java.awt.Desktop
+import java.awt.Toolkit
+import java.awt.datatransfer.StringSelection
+import java.io.File
+import java.io.IOException
+import kotlin.collections.iterator
+import kotlin.getValue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import zed.rainxch.core.data.model.LinuxPackageType
@@ -11,15 +18,7 @@ import zed.rainxch.core.domain.model.system.SystemArchitecture
 import zed.rainxch.core.domain.system.InstallOutcome
 import zed.rainxch.core.domain.system.Installer
 import zed.rainxch.core.domain.system.InstallerInfoExtractor
-import zed.rainxch.core.domain.utils.AssetArchitectureMatcher
-import zed.rainxch.core.domain.utils.AssetSelector
-import java.awt.Desktop
-import java.awt.Toolkit
-import java.awt.datatransfer.StringSelection
-import java.io.File
-import java.io.IOException
-import kotlin.collections.iterator
-import kotlin.getValue
+import zed.rainxch.core.domain.utils.PlatformAssets
 
 class DesktopInstaller(
     private val platform: Platform,
@@ -71,84 +70,24 @@ class DesktopInstaller(
     override fun openWithExternalInstaller(filePath: String) {
     }
 
-    override fun isAssetInstallable(assetName: String): Boolean {
-        val name = assetName.lowercase()
-
-        val hasValidExtension =
-            when (platform) {
-                Platform.ANDROID -> {
-                    name.endsWith(".apk")
-                }
-
-                Platform.WINDOWS -> {
-                    name.endsWith(".msi") || name.endsWith(".exe")
-                }
-
-                Platform.MACOS -> {
-                    name.endsWith(".dmg") || name.endsWith(".pkg")
-                }
-
-                Platform.LINUX -> {
-                    name.endsWith(".appimage") ||
-                        name.endsWith(".deb") ||
-                        name.endsWith(".rpm") ||
-                        name.endsWith(".pkg.tar.zst")
-                }
-            }
-
-        if (!hasValidExtension) return false
-
-        return isArchitectureCompatible(name, systemArchitecture)
+    private val platformAssets by lazy {
+        PlatformAssets(platform, systemArchitecture, linuxFormats())
     }
 
-    override fun choosePrimaryAsset(assets: List<GithubAsset>): GithubAsset? {
-        if (assets.isEmpty()) return null
+    override fun isAssetInstallable(assetName: String): Boolean = platformAssets.isInstallable(assetName)
 
-        val priority =
-            when (platform) {
-                Platform.ANDROID -> {
-                    listOf(".apk")
-                }
+    override fun choosePrimaryAsset(assets: List<GithubAsset>): GithubAsset? = platformAssets.choosePrimary(assets)
 
-                Platform.WINDOWS -> {
-                    listOf(".msi", ".exe")
-                }
-
-                Platform.MACOS -> {
-                    listOf(".dmg", ".pkg")
-                }
-
-                Platform.LINUX -> {
-                    if (isRunningInFlatpak) {
-                        when (linuxPackageType) {
-                            LinuxPackageType.DEB -> listOf(".deb", ".appimage", ".rpm", ".pkg.tar.zst")
-                            LinuxPackageType.RPM -> listOf(".rpm", ".appimage", ".deb", ".pkg.tar.zst")
-                            LinuxPackageType.ARCH -> listOf(".pkg.tar.zst", ".appimage", ".deb", ".rpm")
-                            LinuxPackageType.UNIVERSAL -> listOf(".appimage", ".deb", ".rpm", ".pkg.tar.zst")
-                        }
-                    } else {
-                        when (linuxPackageType) {
-                            LinuxPackageType.DEB -> listOf(".appimage", ".deb", ".rpm", ".pkg.tar.zst")
-                            LinuxPackageType.RPM -> listOf(".appimage", ".rpm", ".deb", ".pkg.tar.zst")
-                            LinuxPackageType.ARCH -> listOf(".appimage", ".pkg.tar.zst", ".deb", ".rpm")
-                            LinuxPackageType.UNIVERSAL -> listOf(".appimage", ".deb", ".rpm", ".pkg.tar.zst")
-                        }
-                    }
-                }
+    private fun linuxFormats(): List<String> {
+        val native =
+            when (linuxPackageType) {
+                LinuxPackageType.DEB -> listOf(".deb", ".rpm", ".pkg.tar.zst")
+                LinuxPackageType.RPM -> listOf(".rpm", ".deb", ".pkg.tar.zst")
+                LinuxPackageType.ARCH -> listOf(".pkg.tar.zst", ".deb", ".rpm")
+                LinuxPackageType.UNIVERSAL -> return listOf(".appimage", ".deb", ".rpm", ".pkg.tar.zst")
             }
-
-        val compatibleAssets =
-            assets.filter { asset ->
-                isArchitectureCompatible(asset.name.lowercase(), systemArchitecture)
-            }
-
-        val assetsToConsider = compatibleAssets.ifEmpty { assets }
-
-        return AssetSelector.choose(
-            assets = assetsToConsider,
-            deviceArch = systemArchitecture,
-            extensionPriority = priority,
-        )
+        val appImageAt = if (isRunningInFlatpak) 1 else 0
+        return native.toMutableList().apply { add(appImageAt, ".appimage") }
     }
 
     private fun determineSystemArchitecture(): SystemArchitecture {
@@ -361,27 +300,6 @@ class DesktopInstaller(
         } catch (_: Exception) {
             false
         }
-
-    private fun isArchitectureCompatible(
-        assetName: String,
-        systemArch: SystemArchitecture,
-    ): Boolean {
-        val name = assetName.lowercase()
-
-        if (platform == Platform.MACOS) {
-            if (name.contains("universal") || name.contains("darwin")) {
-                return true
-            }
-
-            if ((name.endsWith(".dmg") || name.endsWith(".pkg")) &&
-                !listOf("x86_64", "amd64", "arm64", "aarch64").any { name.contains(it) }
-            ) {
-                return true
-            }
-        }
-
-        return AssetArchitectureMatcher.isCompatible(name, systemArch)
-    }
 
     override suspend fun isSupported(extOrMime: String): Boolean {
         val ext = extOrMime.lowercase().removePrefix(".")

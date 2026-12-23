@@ -1,12 +1,12 @@
 package zed.rainxch.core.data.di
 
+import zed.rainxch.core.domain.utils.ioDispatcher
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.request.header
 import io.ktor.http.HttpHeaders
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -16,17 +16,6 @@ import zed.rainxch.core.data.data_source.impl.DefaultTokenStore
 import zed.rainxch.core.data.download.AssetSourceRefetcher
 import zed.rainxch.core.data.download.DefaultAssetSourceRefetcher
 import zed.rainxch.core.data.download.MultiSourceDownloaderImpl
-import zed.rainxch.core.data.local.db.AppDatabase
-import zed.rainxch.core.data.local.db.dao.CacheDao
-import zed.rainxch.core.data.local.db.dao.ExternalLinkDao
-import zed.rainxch.core.data.local.db.dao.FavoriteRepoDao
-import zed.rainxch.core.data.local.db.dao.HiddenRepoDao
-import zed.rainxch.core.data.local.db.dao.InstalledAppDao
-import zed.rainxch.core.data.local.db.dao.SearchHistoryDao
-import zed.rainxch.core.data.local.db.dao.SeenRepoDao
-import zed.rainxch.core.data.local.db.dao.SigningFingerprintDao
-import zed.rainxch.core.data.local.db.dao.StarredRepoDao
-import zed.rainxch.core.data.local.db.dao.UpdateHistoryDao
 import zed.rainxch.core.data.logging.KermitLogger
 import zed.rainxch.core.data.mirror.MirrorLatencyProbeImpl
 import zed.rainxch.core.data.mirror.MirrorRepositoryImpl
@@ -40,18 +29,15 @@ import zed.rainxch.core.data.network.GitHubClientProvider
 import zed.rainxch.core.data.network.MirrorApiClient
 import zed.rainxch.core.data.network.MockExternalMatchApi
 import zed.rainxch.core.data.network.ProxyManager
-import zed.rainxch.core.data.network.ProxyTesterImpl
 import zed.rainxch.core.data.network.TranslationClientProvider
 import zed.rainxch.core.data.network.createPlatformHttpClient
 import zed.rainxch.core.data.repository.AnnouncementsCacheStoreImpl
 import zed.rainxch.core.data.repository.AnnouncementsRepositoryImpl
 import zed.rainxch.core.data.repository.BrowseFilterStoreImpl
 import zed.rainxch.core.data.repository.CacheRepositoryImpl
-import zed.rainxch.core.data.repository.ExternalImportRepositoryImpl
 import zed.rainxch.core.data.repository.FavouritesRepositoryImpl
 import zed.rainxch.core.data.repository.HiddenReposRepositoryImpl
 import zed.rainxch.core.data.repository.HostTokenRepositoryImpl
-import zed.rainxch.core.data.repository.InstalledAppsRepositoryImpl
 import zed.rainxch.core.data.repository.ProxyRepositoryImpl
 import zed.rainxch.core.data.repository.RateLimitRepositoryImpl
 import zed.rainxch.core.data.repository.ReviewsRepositoryImpl
@@ -60,7 +46,6 @@ import zed.rainxch.core.data.repository.StarredRepositoryImpl
 import zed.rainxch.core.data.repository.TweaksRepositoryImpl
 import zed.rainxch.core.data.repository.UserSessionRepositoryImpl
 import zed.rainxch.core.data.services.BuildKonfigAppVersionInfo
-import zed.rainxch.core.data.services.DefaultDownloadOrchestrator
 import zed.rainxch.core.data.services.DefaultSystemInstallSerializer
 import zed.rainxch.core.domain.getPlatform
 import zed.rainxch.core.domain.logging.KomiStoreLogger
@@ -68,16 +53,13 @@ import zed.rainxch.core.domain.model.settings.ProxyConfig
 import zed.rainxch.core.domain.model.settings.ProxyScope
 import zed.rainxch.core.domain.model.system.Platform
 import zed.rainxch.core.domain.network.MirrorLatencyProbe
-import zed.rainxch.core.domain.network.ProxyTester
 import zed.rainxch.core.domain.repository.AnnouncementsCacheStore
 import zed.rainxch.core.domain.repository.AnnouncementsRepository
 import zed.rainxch.core.domain.repository.BrowseFilterStore
 import zed.rainxch.core.domain.repository.CacheRepository
-import zed.rainxch.core.domain.repository.ExternalImportRepository
 import zed.rainxch.core.domain.repository.FavouritesRepository
 import zed.rainxch.core.domain.repository.HiddenReposRepository
 import zed.rainxch.core.domain.repository.HostTokenRepository
-import zed.rainxch.core.domain.repository.InstalledAppsRepository
 import zed.rainxch.core.domain.repository.MirrorRepository
 import zed.rainxch.core.domain.repository.ProxyRepository
 import zed.rainxch.core.domain.repository.RateLimitRepository
@@ -87,8 +69,6 @@ import zed.rainxch.core.domain.repository.StarredRepository
 import zed.rainxch.core.domain.repository.TweaksRepository
 import zed.rainxch.core.domain.repository.UserSessionRepository
 import zed.rainxch.core.domain.system.AppVersionInfo
-import zed.rainxch.core.domain.system.DownloadOrchestrator
-import zed.rainxch.core.domain.system.ExternalAppScanner
 import zed.rainxch.core.domain.system.MultiSourceDownloader
 import zed.rainxch.core.domain.system.SystemInstallSerializer
 import zed.rainxch.core.domain.use_cases.SyncInstalledAppsUseCase
@@ -96,7 +76,7 @@ import zed.rainxch.core.domain.use_cases.SyncInstalledAppsUseCase
 val coreModule =
     module {
         single {
-            CoroutineScope(Dispatchers.IO + SupervisorJob())
+            CoroutineScope(ioDispatcher + SupervisorJob())
         }
 
         single<KomiStoreLogger> {
@@ -119,7 +99,7 @@ val coreModule =
         single<FavouritesRepository> {
             FavouritesRepositoryImpl(
                 favoriteRepoDao = get(),
-                installedAppsDao = get(),
+                installedAppsRepository = get(),
             )
         }
 
@@ -138,23 +118,9 @@ val coreModule =
             )
         }
 
-        single<InstalledAppsRepository> {
-            InstalledAppsRepositoryImpl(
-                database = get(),
-                installedAppsDao = get(),
-                historyDao = get(),
-                installer = get(),
-                clientProvider = get(),
-                backendApiClient = get(),
-                forgejoClientRegistry = get(),
-                packageMonitor = get(),
-                digestVerifier = get(),
-            )
-        }
-
         single<StarredRepository> {
             StarredRepositoryImpl(
-                installedAppsDao = get(),
+                installedAppsRepository = get(),
                 starredRepoDao = get(),
                 platform = get(),
                 clientProvider = get(),
@@ -242,10 +208,6 @@ val coreModule =
             )
         }
 
-        single<ProxyTester> {
-            ProxyTesterImpl()
-        }
-
         single<SyncInstalledAppsUseCase> {
             SyncInstalledAppsUseCase(
                 packageMonitor = get(),
@@ -286,22 +248,6 @@ val coreModule =
             )
         }
 
-        single<ExternalImportRepository> {
-            ExternalImportRepositoryImpl(
-                scanner = get<ExternalAppScanner>(),
-                externalLinkDao = get(),
-                installedAppDao = get(),
-                signingFingerprintDao = get(),
-                ksafe = get(qualifier = named("prefs")),
-                legacyDataStore = get(),
-                externalMatchApi = get(),
-                backendClient = get(),
-                forgejoClientRegistry = get(),
-                tweaksRepository = get(),
-                starredRepository = get(),
-            )
-        }
-
         single<MultiSourceDownloader> {
             MultiSourceDownloaderImpl(
                 downloader = get(),
@@ -312,21 +258,6 @@ val coreModule =
             DefaultAssetSourceRefetcher(
                 clientProvider = get(),
                 logger = get(),
-            )
-        }
-
-        single<DownloadOrchestrator> {
-            DefaultDownloadOrchestrator(
-                downloader = get(),
-                multiSourceDownloader = get(),
-                assetSourceRefetcher = get(),
-                digestVerifier = get(),
-                installer = get(),
-                installedAppsRepository = get(),
-                pendingInstallNotifier = get(),
-                appScope = get(),
-                systemInstallSerializer = get(),
-                tokenStore = get(),
             )
         }
 
@@ -382,48 +313,5 @@ val networkModule =
                     header(HttpHeaders.UserAgent, "GithubStore/1.0 (KMP)")
                 }
             }
-        }
-    }
-
-val databaseModule =
-    module {
-        single<FavoriteRepoDao> {
-            get<AppDatabase>().favoriteRepoDao
-        }
-
-        single<InstalledAppDao> {
-            get<AppDatabase>().installedAppDao
-        }
-
-        single<StarredRepoDao> {
-            get<AppDatabase>().starredReposDao
-        }
-
-        single<UpdateHistoryDao> {
-            get<AppDatabase>().updateHistoryDao
-        }
-
-        single<CacheDao> {
-            get<AppDatabase>().cacheDao
-        }
-
-        single<SeenRepoDao> {
-            get<AppDatabase>().seenRepoDao
-        }
-
-        single<HiddenRepoDao> {
-            get<AppDatabase>().hiddenRepoDao
-        }
-
-        single<SearchHistoryDao> {
-            get<AppDatabase>().searchHistoryDao
-        }
-
-        single<ExternalLinkDao> {
-            get<AppDatabase>().externalLinkDao
-        }
-
-        single<SigningFingerprintDao> {
-            get<AppDatabase>().signingFingerprintDao
         }
     }

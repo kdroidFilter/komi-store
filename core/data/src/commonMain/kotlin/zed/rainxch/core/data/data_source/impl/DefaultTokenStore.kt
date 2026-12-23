@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
@@ -34,6 +33,9 @@ class DefaultTokenStore(
     private val legacyKey = stringPreferencesKey("token")
     private val json = Json { ignoreUnknownKeys = true }
 
+    /** The last token read or written, for the platforms that cannot wait for one. */
+    private var lastToken: GithubDeviceTokenSuccessDto? = null
+
     private val migrationLock = Mutex()
     private val migrationDeferred = CompletableDeferred<Unit>()
     private val migrationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -42,6 +44,7 @@ class DefaultTokenStore(
         migrationScope.launch {
             runCatching { migrateIfNeeded() }
             migrationDeferred.complete(Unit)
+            currentToken()
         }
     }
 
@@ -51,6 +54,7 @@ class DefaultTokenStore(
             savedAtEpochMillis = token.savedAtEpochMillis ?: Clock.System.now().toEpochMilliseconds(),
         )
         ksafe.safePut(tokenKey, stamped)
+        lastToken = stamped
     }
 
     override fun tokenFlow(): Flow<GithubDeviceTokenSuccessDto?> = flow {
@@ -62,16 +66,17 @@ class DefaultTokenStore(
         migrationDeferred.await()
         return runCatching {
             ksafe.safeGet<GithubDeviceTokenSuccessDto?>(tokenKey, null)
-        }.getOrNull()
+        }.getOrNull().also { lastToken = it }
     }
 
     override fun blockingCurrentToken(): GithubDeviceTokenSuccessDto? =
-        runBlocking { currentToken() }
+        awaitBlocking(lastToken) { currentToken() }
 
     override suspend fun clear() {
         migrationDeferred.await()
 
         ksafe.safeDelete(tokenKey)
+        lastToken = null
         runCatching { legacyDataStore.edit { it.remove(legacyKey) } }
     }
 

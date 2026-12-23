@@ -1,4 +1,5 @@
 [versions]
+okio = "3.18.2"
 agp = "9.4.1"
 composeBom = "2025.07.00"
 kermit = "2.0.8"
@@ -39,7 +40,7 @@ room = "2.8.4"
 slf4jSimple = "2.0.20"
 jna = "5.19.1"
 sqlite = "2.6.2"
-datastore = "1.2.0"
+datastore = "1.3.0"
 ksafe = "3.3.0"
 compose-jetbrains = "1.12.2"
 compose-jetbrains-material-you = "1.12.0-alpha03"
@@ -75,6 +76,7 @@ projectTargetSdkVersion = "37"
 projectCompileSdkVersion = "37"
 
 [libraries]
+okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
 # Kotlin
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
@@ -114,6 +116,7 @@ jsystemthemedetector = { module = "com.github.Dansoftowner:jSystemThemeDetector"
 
 # Ktor
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
+ktor-client-js = { module = "io.ktor:ktor-client-js", version.ref = "ktor" }
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
 ktor-client-cio = { module = "io.ktor:ktor-client-cio", version.ref = "ktor" }
 ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
@@ -124,6 +127,8 @@ ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx
 
 # DataStore
 datastore = { module = "androidx.datastore:datastore", version.ref = "datastore" }
+datastore-core = { module = "androidx.datastore:datastore-core", version.ref = "datastore" }
+datastore-preferences-core = { module = "androidx.datastore:datastore-preferences-core", version.ref = "datastore" }
 datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
 
 # KSafe — encrypted KMP key/value persistence (replaces DataStore wrappers)
@@ -132,6 +137,7 @@ ksafe = { module = "eu.anifantakis:ksafe", version.ref = "ksafe" }
 # Room
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
+androidx-room-common = { module = "androidx.room:room-common", version.ref = "room" }
 androidx-room-testing = { module = "androidx.room:room-testing", version.ref = "room" }
 slf4j-simple = { module = "org.slf4j:slf4j-simple", version.ref = "slf4jSimple" }
 jna-platform = { module = "net.java.dev.jna:jna-platform", version.ref = "jna" }
@@ -209,6 +215,7 @@ convention-kmp-library = { id = "zed.rainxch.convention.kmp.library", version = 
 convention-cmp-library = { id = "zed.rainxch.convention.cmp.library", version = "unspecified" }
 convention-cmp-feature = { id = "zed.rainxch.convention.cmp.feature", version = "unspecified" }
 convention-room = { id = "zed.rainxch.convention.room", version = "unspecified" }
+convention-web = { id = "zed.rainxch.convention.web", version = "unspecified" }
 convention-buildkonfig = { id = "zed.rainxch.convention.buildkonfig", version="unspecified" }
 
 

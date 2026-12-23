@@ -1,12 +1,12 @@
 package zed.rainxch.home.data.data_source.impl
 
+import zed.rainxch.core.domain.utils.ioDispatcher
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.isSuccess
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -159,7 +159,7 @@ class CachedRepositoriesDataSourceImpl(
     private suspend fun fetchAllPlatformsFromBackend(
         categorySlug: String,
         category: HomeCategory,
-    ): CachedRepoResponse? = withContext(Dispatchers.IO) {
+    ): CachedRepoResponse? = withContext(ioDispatcher) {
         val platforms = listOf("android", "windows", "macos", "linux")
         val responses = coroutineScope {
             platforms.map { plat ->
@@ -231,7 +231,7 @@ class CachedRepositoriesDataSourceImpl(
 
     private suspend fun fetchAllPlatformsTopicFromBackend(
         topicSlug: String,
-    ): CachedRepoResponse? = withContext(Dispatchers.IO) {
+    ): CachedRepoResponse? = withContext(ioDispatcher) {
         val platforms = listOf("android", "windows", "macos", "linux")
         val responses = coroutineScope {
             platforms.map { plat ->
@@ -275,7 +275,7 @@ class CachedRepositoriesDataSourceImpl(
         category: HomeCategory,
         platform: DiscoveryPlatform,
         cacheKey: CacheKey,
-    ): CachedRepoResponse? = withContext(Dispatchers.IO) {
+    ): CachedRepoResponse? = withContext(ioDispatcher) {
         val paths = when (category) {
             HomeCategory.TRENDING -> listOf(
                 "cached-data/trending/android.json",
@@ -358,7 +358,7 @@ class CachedRepositoriesDataSourceImpl(
         topic: TopicCategory,
         platform: DiscoveryPlatform,
         topicCacheKey: TopicCacheKey,
-    ): CachedRepoResponse? = withContext(Dispatchers.IO) {
+    ): CachedRepoResponse? = withContext(ioDispatcher) {
         val topicFolder = topic.toApiSlug()
 
         val paths = listOf(

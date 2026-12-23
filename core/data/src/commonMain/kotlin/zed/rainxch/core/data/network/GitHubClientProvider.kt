@@ -17,6 +17,7 @@ import zed.rainxch.core.domain.model.settings.ProxyConfig
 import zed.rainxch.core.domain.repository.HostTokenRepository
 import zed.rainxch.core.domain.repository.RateLimitRepository
 import zed.rainxch.core.domain.repository.UserSessionRepository
+import kotlin.concurrent.Volatile
 
 class GitHubClientProvider(
     private val tokenStore: TokenStore,

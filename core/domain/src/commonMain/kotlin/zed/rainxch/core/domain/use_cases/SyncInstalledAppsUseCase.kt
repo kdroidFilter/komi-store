@@ -1,7 +1,8 @@
 package zed.rainxch.core.domain.use_cases
 
+import zed.rainxch.core.domain.utils.currentTimeMillis
+import zed.rainxch.core.domain.utils.ioDispatcher
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import zed.rainxch.core.domain.logging.KomiStoreLogger
@@ -34,7 +35,7 @@ class SyncInstalledAppsUseCase(
     }
 
     suspend operator fun invoke(): Result<Unit> =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             try {
                 val appsInDb = installedAppsRepository.getAllInstalledApps().first()
                 if (appsInDb.isEmpty()) return@withContext Result.success(Unit)
@@ -78,7 +79,7 @@ class SyncInstalledAppsUseCase(
 
     private suspend fun reconcileEnumerable(appsInDb: List<InstalledApp>) {
         val installedPackageNames = packageMonitor.getAllInstalledPackageNames()
-        val now = System.currentTimeMillis()
+        val now = currentTimeMillis()
 
         val deleteCandidates = mutableListOf<InstalledApp>()
         val staleCandidates = mutableListOf<InstalledApp>()

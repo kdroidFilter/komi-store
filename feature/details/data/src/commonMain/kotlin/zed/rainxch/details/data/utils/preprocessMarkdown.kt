@@ -187,8 +187,8 @@ fun preprocessMarkdown(
     processed =
         processed.replace(
             Regex(
-                """<details\b[^>]*?>.*?<summary[^>]*?>(.*?)</summary>(.*?)</details>""",
-                setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
+                """<details\b[^>]*?>[\s\S]*?<summary[^>]*?>([\s\S]*?)</summary>([\s\S]*?)</details>""",
+                RegexOption.IGNORE_CASE,
             ),
         ) { match ->
             val summary = match.groupValues[1].trim()
@@ -223,8 +223,8 @@ fun preprocessMarkdown(
     processed =
         processed.replace(
             Regex(
-                """<picture[^>]*>.*?(<img\s[^>]*?>).*?</picture>""",
-                setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
+                """<picture[^>]*>[\s\S]*?(<img\s[^>]*?>)[\s\S]*?</picture>""",
+                RegexOption.IGNORE_CASE,
             ),
         ) { match ->
             match.groupValues[1]
@@ -240,7 +240,7 @@ fun preprocessMarkdown(
         processed.replace(
             Regex(
                 """<a\s[^>]*?>\s*(<img\s[^>]*?>)\s*</a>""",
-                setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
+                RegexOption.IGNORE_CASE,
             ),
         ) { match ->
             match.groupValues[1]
@@ -250,7 +250,7 @@ fun preprocessMarkdown(
         processed.replace(
             Regex(
                 """<img\s+([^>]*?)\s*/?>""",
-                setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
+                RegexOption.IGNORE_CASE,
             ),
         ) { imgMatch ->
             val imgTag = imgMatch.groupValues[1]
@@ -302,8 +302,8 @@ fun preprocessMarkdown(
     processed =
         processed.replace(
             Regex(
-                """<video[^>]*?\ssrc=(["'])([^"']+)\1[^>]*>.*?</video>""",
-                setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
+                """<video[^>]*?\ssrc=(["'])([^"']+)\1[^>]*>[\s\S]*?</video>""",
+                RegexOption.IGNORE_CASE,
             ),
         ) { match ->
             val src = match.groupValues[2]
@@ -313,8 +313,8 @@ fun preprocessMarkdown(
     processed =
         processed.replace(
             Regex(
-                """<video[^>]*>.*?<source\s[^>]*?\ssrc=(["'])([^"']+)\1[^>]*?>.*?</video>""",
-                setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
+                """<video[^>]*>[\s\S]*?<source\s[^>]*?\ssrc=(["'])([^"']+)\1[^>]*?>[\s\S]*?</video>""",
+                RegexOption.IGNORE_CASE,
             ),
         ) { match ->
             val src = match.groupValues[2]
@@ -326,8 +326,8 @@ fun preprocessMarkdown(
         processed =
             processed.replace(
                 Regex(
-                    """<h$level[^>]*>(.*?)</h$level>""",
-                    setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
+                    """<h$level[^>]*>([\s\S]*?)</h$level>""",
+                    RegexOption.IGNORE_CASE,
                 ),
             ) { match ->
                 val content = match.groupValues[1].trim()
@@ -349,8 +349,8 @@ fun preprocessMarkdown(
     processed =
         processed.replace(
             Regex(
-                """<(b|strong)>(.*?)</\1>""",
-                setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
+                """<(b|strong)>([\s\S]*?)</\1>""",
+                RegexOption.IGNORE_CASE,
             ),
         ) { match ->
             "**${match.groupValues[2]}**"
@@ -359,8 +359,8 @@ fun preprocessMarkdown(
     processed =
         processed.replace(
             Regex(
-                """<(i|em)>(.*?)</\1>""",
-                setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
+                """<(i|em)>([\s\S]*?)</\1>""",
+                RegexOption.IGNORE_CASE,
             ),
         ) { match ->
             "*${match.groupValues[2]}*"
@@ -369,8 +369,8 @@ fun preprocessMarkdown(
     processed =
         processed.replace(
             Regex(
-                """<pre[^>]*>\s*<code(?:\s+[^>]*?class\s*=\s*["'][^"']*?language-(\w+)[^"']*?["'])?[^>]*>(.*?)</code>\s*</pre>""",
-                setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
+                """<pre[^>]*>\s*<code(?:\s+[^>]*?class\s*=\s*["'][^"']*?language-(\w+)[^"']*?["'])?[^>]*>([\s\S]*?)</code>\s*</pre>""",
+                RegexOption.IGNORE_CASE,
             ),
         ) { match ->
             val lang = match.groupValues[1]
@@ -391,8 +391,8 @@ fun preprocessMarkdown(
     processed =
         processed.replace(
             Regex(
-                """<blockquote[^>]*>(.*?)</blockquote>""",
-                setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
+                """<blockquote[^>]*>([\s\S]*?)</blockquote>""",
+                RegexOption.IGNORE_CASE,
             ),
         ) { match ->
             val body = match.groupValues[1].trim()
@@ -402,8 +402,8 @@ fun preprocessMarkdown(
     processed =
         processed.replace(
             Regex(
-                """<(s|del|strike)>(.*?)</\1>""",
-                setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
+                """<(s|del|strike)>([\s\S]*?)</\1>""",
+                RegexOption.IGNORE_CASE,
             ),
         ) { match ->
             "~~${match.groupValues[2]}~~"
@@ -412,8 +412,8 @@ fun preprocessMarkdown(
     processed =
         processed.replace(
             Regex(
-                """<a\s+[^>]*?href\s*=\s*(["'])([^"']+)\1[^>]*>(.*?)</a>""",
-                setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
+                """<a\s+[^>]*?href\s*=\s*(["'])([^"']+)\1[^>]*>([\s\S]*?)</a>""",
+                RegexOption.IGNORE_CASE,
             ),
         ) { match ->
             val url = match.groupValues[2]
@@ -429,8 +429,8 @@ fun preprocessMarkdown(
     processed =
         processed.replace(
             Regex(
-                """<kbd>(.*?)</kbd>""",
-                setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
+                """<kbd>([\s\S]*?)</kbd>""",
+                RegexOption.IGNORE_CASE,
             ),
         ) { match ->
             "`${match.groupValues[1]}`"
@@ -466,8 +466,8 @@ fun preprocessMarkdown(
     processed =
         processed.replace(
             Regex(
-                """<summary[^>]*?>(.*?)</summary>""",
-                setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
+                """<summary[^>]*?>([\s\S]*?)</summary>""",
+                RegexOption.IGNORE_CASE,
             ),
         ) { match ->
             "**${match.groupValues[1].trim()}**\n"
@@ -475,13 +475,13 @@ fun preprocessMarkdown(
 
     processed =
         processed.replace(
-            Regex("""<sup[^>]*>(.*?)</sup>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)),
+            Regex("""<sup[^>]*>([\s\S]*?)</sup>""", RegexOption.IGNORE_CASE),
         ) { match ->
             match.groupValues[1].map { SUPERSCRIPTS[it] ?: it }.joinToString("")
         }
     processed =
         processed.replace(
-            Regex("""<sub[^>]*>(.*?)</sub>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)),
+            Regex("""<sub[^>]*>([\s\S]*?)</sub>""", RegexOption.IGNORE_CASE),
         ) { match ->
             match.groupValues[1].map { SUBSCRIPTS[it] ?: it }.joinToString("")
         }
@@ -505,7 +505,7 @@ fun preprocessMarkdown(
     // indentation goes too: after a blank line, 4+ spaces would make Markdown read them as code.
     processed =
         processed.replace(
-            Regex("""<table\b[^>]*>(.*?)</table>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)),
+            Regex("""<table\b[^>]*>([\s\S]*?)</table>""", RegexOption.IGNORE_CASE),
         ) { match ->
             val cells =
                 match.groupValues[1]

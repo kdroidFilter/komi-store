@@ -1,7 +1,8 @@
 package zed.rainxch.auth.data.repository
 
+import zed.rainxch.core.domain.utils.currentTimeMillis
+import zed.rainxch.core.domain.utils.ioDispatcher
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -29,7 +30,6 @@ import zed.rainxch.core.domain.logging.KomiStoreLogger
 import zed.rainxch.core.domain.model.account.github.GithubDeviceStart
 import zed.rainxch.core.domain.model.account.github.GithubDeviceTokenSuccess
 import zed.rainxch.feature.auth.data.BuildKonfig
-import java.util.concurrent.TimeoutException
 
 class AuthenticationRepositoryImpl(
     private val tokenStore: TokenStore,
@@ -41,7 +41,7 @@ class AuthenticationRepositoryImpl(
         get() = tokenStore.tokenFlow().map { it?.accessToken }
 
     override suspend fun startDeviceFlow(): DeviceFlowStart =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             val clientId = BuildKonfig.GITHUB_CLIENT_ID
             require(clientId.isNotBlank()) {
                 "Missing GitHub CLIENT_ID. Add GITHUB_CLIENT_ID to local.properties."
@@ -91,10 +91,10 @@ class AuthenticationRepositoryImpl(
         }
 
     override suspend fun awaitDeviceToken(start: GithubDeviceStart): GithubDeviceTokenSuccess =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             val clientId = BuildKonfig.GITHUB_CLIENT_ID
             val timeoutMs = start.expiresInSec * 1000L
-            val startTime = System.currentTimeMillis()
+            val startTime = currentTimeMillis()
 
             val initialJitter = (0..2000).random().toLong()
             delay(initialJitter)
@@ -107,8 +107,8 @@ class AuthenticationRepositoryImpl(
             logger.debug("⏱️ Polling started. Timeout: ${start.expiresInSec}s, Interval: ${start.intervalSec}s")
 
             while (isActive) {
-                if (System.currentTimeMillis() - startTime >= timeoutMs) {
-                    throw TimeoutException(
+                if (currentTimeMillis() - startTime >= timeoutMs) {
+                    throw SignInTimeoutException(
                         "Authentication timed out after ${start.expiresInSec} seconds. Please try again.",
                     )
                 }
@@ -217,7 +217,7 @@ class AuthenticationRepositoryImpl(
                     }
                 } catch (e: CancellationException) {
                     throw e
-                } catch (e: TimeoutException) {
+                } catch (e: SignInTimeoutException) {
                     throw e
                 } catch (e: Exception) {
                     consecutiveUnknownErrors++
@@ -269,7 +269,7 @@ class AuthenticationRepositoryImpl(
         deviceCode: String,
         path: AuthPath,
     ): PollOutcome =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             val clientId = BuildKonfig.GITHUB_CLIENT_ID
 
             val primaryResult =
@@ -333,7 +333,7 @@ class AuthenticationRepositoryImpl(
     }
 
     override suspend fun registerWebAuth(): Result<WebAuthRegistration> =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             val pkce = PkceGenerator.generate()
             try {
                 val authUrl =
@@ -351,7 +351,7 @@ class AuthenticationRepositoryImpl(
         }
 
     override suspend fun exchangeWebAuthHandoff(handoffId: String): Result<String> =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             try {
                 val accessToken = webAuthApi.consumeHandoff(handoffId)
                 val dto =
@@ -362,7 +362,7 @@ class AuthenticationRepositoryImpl(
                         scope = null,
                         refreshToken = null,
                         refreshTokenExpiresIn = null,
-                        savedAtEpochMillis = System.currentTimeMillis(),
+                        savedAtEpochMillis = currentTimeMillis(),
                     )
                 saveTokenWithVerification(dto.toDomain())
                 Result.success(accessToken)
@@ -374,7 +374,7 @@ class AuthenticationRepositoryImpl(
         }
 
     override suspend fun signInWithPat(token: String): Result<Unit> =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             val trimmed = token.trim()
 
             if (!looksLikePat(trimmed)) {
@@ -410,7 +410,7 @@ class AuthenticationRepositoryImpl(
                     scope = null,
                     refreshToken = null,
                     refreshTokenExpiresIn = null,
-                    savedAtEpochMillis = System.currentTimeMillis(),
+                    savedAtEpochMillis = currentTimeMillis(),
                 )
 
             try {
@@ -436,3 +436,7 @@ class AuthenticationRepositoryImpl(
         return this is BackendHttpException && statusCode == 429
     }
 }
+
+private class SignInTimeoutException(
+    message: String,
+) : Exception(message)

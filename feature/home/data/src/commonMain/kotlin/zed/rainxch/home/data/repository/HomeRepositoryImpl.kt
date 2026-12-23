@@ -2,12 +2,12 @@
 
 package zed.rainxch.home.data.repository
 
+import zed.rainxch.core.domain.utils.ioDispatcher
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
@@ -171,7 +171,7 @@ class HomeRepositoryImpl(
                     category = "trending",
                 ),
             )
-        }.flowOn(Dispatchers.IO)
+        }.flowOn(ioDispatcher)
 
     @OptIn(ExperimentalTime::class)
     override fun getHotReleaseRepositories(
@@ -246,7 +246,7 @@ class HomeRepositoryImpl(
                     category = "hot_release",
                 ),
             )
-        }.flowOn(Dispatchers.IO)
+        }.flowOn(ioDispatcher)
 
     @OptIn(ExperimentalTime::class)
     override fun getMostPopular(
@@ -319,7 +319,7 @@ class HomeRepositoryImpl(
                     category = "most_popular",
                 ),
             )
-        }.flowOn(Dispatchers.IO)
+        }.flowOn(ioDispatcher)
 
     override fun getTopicRepositories(
         topic: zed.rainxch.home.domain.model.TopicCategory,
@@ -343,7 +343,7 @@ class HomeRepositoryImpl(
                     ),
                 )
             }
-        }.flowOn(Dispatchers.IO)
+        }.flowOn(ioDispatcher)
 
     override fun searchByTopic(
         searchKeywords: String,
@@ -376,7 +376,7 @@ class HomeRepositoryImpl(
                     category = cacheCategory,
                 ),
             )
-        }.flowOn(Dispatchers.IO)
+        }.flowOn(ioDispatcher)
 
     private fun searchReposWithInstallersFlow(
         platforms: Set<DiscoveryPlatform>,
@@ -539,7 +539,7 @@ class HomeRepositoryImpl(
                 )
                 logger.debug("Cached ${results.size} repos for $category page $startPage")
             }
-        }.flowOn(Dispatchers.IO)
+        }.flowOn(ioDispatcher)
 
     private fun buildSimplifiedQuery(
         baseQuery: String,

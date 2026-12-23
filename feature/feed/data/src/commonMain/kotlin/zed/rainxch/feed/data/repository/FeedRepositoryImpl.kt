@@ -1,11 +1,11 @@
 package zed.rainxch.feed.data.repository
 
+import zed.rainxch.core.domain.utils.ioDispatcher
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.isSuccess
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -53,7 +53,7 @@ class FeedRepositoryImpl(
         page: Int,
         forceRefresh: Boolean,
     ): Result<FeedPage> =
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             val slug = platform.toApiSlug()
             val token = slug ?: ALL_TOKEN
             val today = todayUtc()

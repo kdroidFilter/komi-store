@@ -1,5 +1,6 @@
 package zed.rainxch.core.data.repository
 
+import zed.rainxch.core.domain.utils.ioDispatcher
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -28,6 +29,7 @@ import zed.rainxch.core.data.secure.safeDelete
 import zed.rainxch.core.data.secure.safeGet
 import zed.rainxch.core.data.secure.safeGetFlow
 import zed.rainxch.core.data.secure.safePut
+import kotlin.concurrent.Volatile
 
 class ProxyRepositoryImpl(
     private val ksafe: KSafe,
@@ -140,7 +142,7 @@ class ProxyRepositoryImpl(
         migrationDeferred.await()
         // KSafe encrypt + disk writes are blocking; keep them off the caller's thread
         // (the save handler runs on the main dispatcher) so saving doesn't freeze the UI.
-        withContext(Dispatchers.IO) {
+        withContext(ioDispatcher) {
             val keys = keysFor(scope)
             when (config) {
                 is ProxyConfig.None -> {
@@ -196,7 +198,7 @@ class ProxyRepositoryImpl(
         writeMasterConfig(config)
     }
 
-    private suspend fun writeMasterConfig(config: ProxyConfig) = withContext(Dispatchers.IO) {
+    private suspend fun writeMasterConfig(config: ProxyConfig) = withContext(ioDispatcher) {
         when (config) {
             is ProxyConfig.None -> {
                 ksafe.safePut(MasterKeys.TYPE, "none")
@@ -236,7 +238,7 @@ class ProxyRepositoryImpl(
     }
 
     private suspend fun writeUseMaster(scope: ProxyScope, useMaster: Boolean) {
-        withContext(Dispatchers.IO) { ksafe.safePut(useMasterKeyFor(scope), useMaster) }
+        withContext(ioDispatcher) { ksafe.safePut(useMasterKeyFor(scope), useMaster) }
     }
 
     private suspend fun migrateIfNeeded() {

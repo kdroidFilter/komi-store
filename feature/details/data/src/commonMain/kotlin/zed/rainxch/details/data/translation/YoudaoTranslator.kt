@@ -9,7 +9,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import zed.rainxch.details.domain.model.TranslationResult
-import java.security.MessageDigest
+import okio.ByteString.Companion.encodeUtf8
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import kotlin.uuid.ExperimentalUuidApi
@@ -93,16 +93,7 @@ internal class YoudaoTranslator(
             q.substring(0, 10) + q.length.toString() + q.substring(q.length - 10)
         }
 
-    private fun sha256Hex(input: String): String {
-        val digest = MessageDigest.getInstance("SHA-256").digest(input.encodeToByteArray())
-        return buildString(digest.size * 2) {
-            for (byte in digest) {
-                val v = byte.toInt() and 0xff
-                if (v < 0x10) append('0')
-                append(v.toString(16))
-            }
-        }
-    }
+    private fun sha256Hex(input: String): String = input.encodeUtf8().sha256().hex()
 
     private fun mapLanguageCode(code: String): String =
         when (code.lowercase()) {

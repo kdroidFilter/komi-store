@@ -34,6 +34,7 @@ val detailsModule =
 
         single<AttestationVerifier> {
             AttestationVerifierImpl(
+                digestVerifier = get(),
                 detailsRepository = get(),
                 logger = get(),
             )

@@ -33,6 +33,7 @@ import zed.rainxch.core.data.dto.GithubDeviceTokenErrorDto
 import zed.rainxch.core.data.dto.GithubDeviceTokenSuccessDto
 import zed.rainxch.core.data.network.createPlatformHttpClient
 import zed.rainxch.core.domain.model.settings.ProxyConfig
+import kotlin.concurrent.Volatile
 
 private const val HEADER_REQUEST_ID = "X-Request-ID"
 private const val REQUEST_TIMEOUT_MS = 60_000L

@@ -79,6 +79,10 @@ gradlePlugin {
             id = "zed.rainxch.convention.room"
             implementationClass = "RoomConventionPlugin"
         }
+        register("web") {
+            id = "zed.rainxch.convention.web"
+            implementationClass = "WebConventionPlugin"
+        }
         register("quality") {
             id = "zed.rainxch.convention.quality"
             implementationClass = "QualityConventionPlugin"

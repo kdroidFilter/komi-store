@@ -20,4 +20,13 @@ data class HostTokensState(
     val isLoading: Boolean = false,
     val isOAuthSignedInToGithub: Boolean = false,
     val pendingUndoDelete: HostToken? = null,
-)
+) {
+    /** The forges to propose. GitHub is left out while the app is signed in to it, unless it has a token. */
+    val visiblePresetForges: List<ForgeKind>
+        get() {
+            val storedHosts = tokens.map { it.host }.toSet()
+            return ForgeKind.entries.filter { kind ->
+                kind.tokenHost in storedHosts || kind != ForgeKind.GITHUB || !isOAuthSignedInToGithub
+            }
+        }
+}

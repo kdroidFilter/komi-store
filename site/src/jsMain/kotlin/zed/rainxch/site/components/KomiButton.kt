@@ -2,7 +2,9 @@ package zed.rainxch.site.components
 
 import androidx.compose.runtime.Composable
 import com.varabyte.kobweb.compose.css.AlignItems
+import com.varabyte.kobweb.compose.css.CSSLengthNumericValue
 import com.varabyte.kobweb.compose.css.JustifyContent
+import com.varabyte.kobweb.compose.css.StyleVariable
 import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.graphics.Colors
 import com.varabyte.kobweb.compose.ui.modifiers.*
@@ -23,6 +25,7 @@ import zed.rainxch.site.theme.Spring
 import zed.rainxch.site.theme.TextRole
 import zed.rainxch.site.theme.classic
 import zed.rainxch.site.theme.faded
+import zed.rainxch.site.theme.isManga
 import zed.rainxch.site.theme.manga
 import zed.rainxch.site.theme.on
 
@@ -56,6 +59,16 @@ val ButtonColorsStyle =
         manga(".outline") { Modifier.border { color(Color.currentColor) } }
         manga(".text") { Modifier.setVariable(BorderWidth, 0.px) }
         manga(":disabled") { Modifier.opacity(0.45) }
+        // The app fades the face and the shadow apart: the shadow, which CSS cuts under the face, darkens it
+        manga(":is(.primary, .tonal, .destructive):disabled") {
+            val shadow = Palette.Shadow.value().faded(35.5)
+            Modifier.opacity(0.7).styleModifier {
+                property("background-image", "linear-gradient($shadow, $shadow)")
+                property("background-origin", "border-box")
+                property("box-shadow", "${InkShadow.value()} ${InkShadow.value()} 0 ${Palette.Shadow.value().faded(64.5)}")
+            }
+        }
+        manga(":is(.primary, .tonal, .destructive):disabled > *") { Modifier.opacity(0.645) }
         // Without a face of its own, the button only goes down a pixel
         manga(":is(.outline, .text)") { Modifier.transition(*Motion.Default.on("translate")) }
         manga(":is(.outline, .text):not(:disabled):active") { Modifier.styleModifier { property("translate", "0 1px") } }
@@ -90,9 +103,15 @@ internal fun buttonColors(
         .toModifier()
         .classNames(variant.name.lowercase())
         .then(RippleStyle.toModifier())
-        .thenIf(variant != ButtonVariant.Text) { Modifier.setVariable(BorderWidth, stroke(border)) }
+        .thenIf(variant != ButtonVariant.Text && isManga()) { Modifier.setVariable(BorderWidth, stroke(border)) }
         .thenIf(stamped) { InkPressStyle.toModifier().ink(shadow.px) }
 }
+
+private val TargetMargin by StyleVariable<CSSLengthNumericValue>()
+
+/** Material keeps 48 px around a button for the finger, and a button's least width. */
+@CssLayer("component-styles")
+val ButtonTargetStyle = CssStyle { classic { Modifier.minWidth(58.px).margin(topBottom = TargetMargin.value()) } }
 
 @Composable
 private fun buttonModifier(
@@ -101,6 +120,8 @@ private fun buttonModifier(
     fullWidth: Boolean,
 ) = buttonColors(variant, size.shadow, size.border)
     .height(size.height.px)
+    .then(ButtonTargetStyle.toModifier())
+    .setVariable(TargetMargin, ((48 - size.height) / 2.0).coerceAtLeast(0.0).px)
     .maxWidth(100.percent)
     .innerPadding(leftRight = size.padding, top = 0)
     .gap(size.gap.px)

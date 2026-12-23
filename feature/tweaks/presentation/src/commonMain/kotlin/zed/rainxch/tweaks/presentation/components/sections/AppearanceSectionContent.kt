@@ -2,60 +2,35 @@ package zed.rainxch.tweaks.presentation.components.sections
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import kotlin.math.roundToInt
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
 import zed.rainxch.core.domain.isDesktop
 import zed.rainxch.core.domain.model.appearance.AppPersonality
 import zed.rainxch.core.domain.model.appearance.ContentWidth
 import zed.rainxch.core.domain.model.appearance.MangaPaperId
 import zed.rainxch.core.domain.repository.SYSTEM_DEFAULT_DISPLAY_MODE_ID
+import zed.rainxch.core.presentation.components.buttons.KomiIconButtonSize
+import zed.rainxch.core.presentation.components.buttons.KomiSegmented
+import zed.rainxch.core.presentation.components.buttons.KomiSegmentedItem
 import zed.rainxch.core.presentation.components.inputs.KomiSwitch
 import zed.rainxch.core.presentation.components.overlays.KomiDropdown
 import zed.rainxch.core.presentation.components.overlays.KomiMenuItem
 import zed.rainxch.core.presentation.utils.displayName
 import zed.rainxch.core.presentation.utils.rememberDisplayModeOptions
 import zed.rainxch.githubstore.core.presentation.res.*
+import zed.rainxch.githubstore.core.presentation.res.repo_layout_grid
+import zed.rainxch.githubstore.core.presentation.res.repo_layout_list
+import zed.rainxch.githubstore.core.presentation.res.repo_layout_title
 import zed.rainxch.tweaks.presentation.TweaksAction
 import zed.rainxch.tweaks.presentation.TweaksState
 import zed.rainxch.tweaks.presentation.components.shell.SettingsGroup
 import zed.rainxch.tweaks.presentation.components.shell.SettingsRow
 import zed.rainxch.tweaks.presentation.components.shell.SettingsValuePill
-import kotlin.math.roundToInt
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
-import zed.rainxch.core.presentation.components.buttons.KomiIconButtonSize
-import zed.rainxch.core.presentation.components.buttons.KomiSegmented
-import zed.rainxch.core.presentation.components.buttons.KomiSegmentedItem
-import zed.rainxch.githubstore.core.presentation.res.repo_layout_grid
-import zed.rainxch.githubstore.core.presentation.res.repo_layout_list
-import zed.rainxch.githubstore.core.presentation.res.repo_layout_title
-
-private enum class ModeChoice { LIGHT, DARK, SYSTEM }
-
-private fun isDarkToChoice(value: Boolean?): ModeChoice =
-    when (value) {
-        true -> ModeChoice.DARK
-        false -> ModeChoice.LIGHT
-        null -> ModeChoice.SYSTEM
-    }
-
-private fun choiceToIsDark(choice: ModeChoice): Boolean? =
-    when (choice) {
-        ModeChoice.DARK -> true
-        ModeChoice.LIGHT -> false
-        ModeChoice.SYSTEM -> null
-    }
-
-private fun showsAmoledToggle(
-    personality: AppPersonality,
-    isDarkTheme: Boolean?,
-): Boolean =
-    when (personality) {
-        // AMOLED forces near-black surfaces — only meaningful where a dark surface is
-        // actually rendered. Classic Light never applies it (hide); Dark + System keep it.
-        AppPersonality.CLASSIC -> isDarkTheme != false
-        // Manga's Night paper is inherently pure-black, so there is nothing to toggle.
-        AppPersonality.MANGA -> false
-    }
+import zed.rainxch.tweaks.presentation.utils.ModeChoice
+import zed.rainxch.tweaks.presentation.utils.modeChoice
+import zed.rainxch.tweaks.presentation.utils.showsAmoledToggle
 
 @Composable
 fun appearanceSectionContent(
@@ -65,7 +40,7 @@ fun appearanceSectionContent(
 ) {
     val desktop = isDesktop()
     val displayModes = rememberDisplayModeOptions()
-    val amoledVisible = showsAmoledToggle(state.selectedPersonality, state.isDarkTheme)
+    val amoledVisible = state.showsAmoledToggle
     SettingsGroup(modifier = modifier) {
         when (state.selectedPersonality) {
             AppPersonality.MANGA -> {
@@ -92,8 +67,8 @@ fun appearanceSectionContent(
                     title = stringResource(Res.string.appearance_section_mode),
                     trailing = {
                         KomiSegmented(
-                            selected = isDarkToChoice(state.isDarkTheme),
-                            onSelect = { onAction(TweaksAction.OnDarkThemeChange(choiceToIsDark(it))) },
+                            selected = state.modeChoice,
+                            onSelect = { onAction(TweaksAction.OnDarkThemeChange(it.isDark)) },
                             size = KomiIconButtonSize.Sm,
                             items =
                                 persistentListOf(

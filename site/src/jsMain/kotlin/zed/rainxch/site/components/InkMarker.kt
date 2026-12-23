@@ -25,8 +25,8 @@ fun InkMarker(
             .ariaHidden()
             .toAttrs {
                 ref { element ->
-                    element.innerHTML = """<svg viewBox="0 0 $width $height" width="100%" height="100%" style="display:block"><g clip-path="path('M$slant 0H${width}L${width - slant} ${height}H0Z')">""" +
-                        """<path d="M$slant 0H${width}L${width - slant} ${height}H0Z" fill="${Palette.Primary.value()}" stroke="${Palette.Outline.value()}" stroke-width="${border * 2}"/></g></svg>"""
+                    element.innerHTML = """<svg viewBox="0 0 $width $height" width="100%" height="100%" style="display:block;clip-path:path('M$slant 0H${width}L${width - slant} ${height}H0Z')">""" +
+                        """<path d="M$slant 0H${width}L${width - slant} ${height}H0Z" fill="${Palette.Primary.value()}" stroke="${Palette.Outline.value()}" stroke-width="${border * 2}"/></svg>"""
                     onDispose { }
                 }
             },

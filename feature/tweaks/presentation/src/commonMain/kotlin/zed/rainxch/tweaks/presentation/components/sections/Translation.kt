@@ -1,6 +1,8 @@
 package zed.rainxch.tweaks.presentation.components.sections
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,9 +13,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -32,12 +38,7 @@ import zed.rainxch.core.presentation.components.inputs.KomiTextField
 import zed.rainxch.core.presentation.components.text.KomiText
 import zed.rainxch.core.presentation.components.text.KomiTextRole
 import zed.rainxch.core.presentation.locals.LocalPersonality
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
+import zed.rainxch.core.presentation.texts.stringResource
 import zed.rainxch.githubstore.core.presentation.res.*
 import zed.rainxch.tweaks.presentation.TweaksAction
 import zed.rainxch.tweaks.presentation.TweaksState
@@ -45,6 +46,7 @@ import zed.rainxch.tweaks.presentation.components.LanguagePickerSheet
 import zed.rainxch.tweaks.presentation.components.shell.SettingsExpandableRow
 import zed.rainxch.tweaks.presentation.components.shell.SettingsGroup
 import zed.rainxch.tweaks.presentation.components.shell.SettingsRow
+import zed.rainxch.tweaks.presentation.utils.label
 
 @Composable
 fun translationSectionContent(
@@ -57,7 +59,7 @@ fun translationSectionContent(
     SettingsGroup(modifier = modifier) {
         SettingsExpandableRow(
             title = stringResource(Res.string.translation_provider_title),
-            subtitle = providerLabel(provider),
+            subtitle = stringResource(provider.label),
             expanded = state.translationProviderExpanded,
             onToggle = { onAction(TweaksAction.OnTranslationProviderExpandToggle) },
         ) {
@@ -67,7 +69,7 @@ fun translationSectionContent(
             ) {
                 items(TranslationProvider.entries) { entry ->
                     KomiChip(
-                        label = providerLabel(entry),
+                        label = stringResource(entry.label),
                         kind = KomiChipKind.Filter,
                         selected = provider == entry,
                         onClick = { onAction(TweaksAction.OnTranslationProviderSelected(entry)) },
@@ -110,16 +112,6 @@ fun translationSectionContent(
         }
     }
 }
-
-@Composable
-private fun providerLabel(provider: TranslationProvider): String =
-    when (provider) {
-        TranslationProvider.GOOGLE -> stringResource(Res.string.translation_provider_google)
-        TranslationProvider.YOUDAO -> stringResource(Res.string.translation_provider_youdao)
-        TranslationProvider.LIBRE_TRANSLATE -> stringResource(Res.string.translation_provider_libre)
-        TranslationProvider.DEEPL -> stringResource(Res.string.translation_provider_deepl)
-        TranslationProvider.MICROSOFT -> stringResource(Res.string.translation_provider_microsoft)
-    }
 
 @Composable
 private fun TranslationTargetDropdown(

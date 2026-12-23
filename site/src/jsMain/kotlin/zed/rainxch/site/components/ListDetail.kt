@@ -5,11 +5,9 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import com.varabyte.kobweb.browser.uri.encodeURIComponent
 import com.varabyte.kobweb.compose.css.AlignItems
-import com.varabyte.kobweb.compose.css.CSSLengthNumericValue
 import com.varabyte.kobweb.compose.css.Cursor
 import com.varabyte.kobweb.compose.css.Overflow
 import com.varabyte.kobweb.compose.css.OverscrollBehavior
-import com.varabyte.kobweb.compose.css.StyleVariable
 import com.varabyte.kobweb.compose.css.TouchAction
 import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.attrsModifier
@@ -64,7 +62,8 @@ class ListDetailState(
 
     fun close() = go("repo" to null, "host" to null)
 
-    private fun go(vararg changes: Pair<String, String?>) {
+    /** Changes the parameters of the address: null removes one. */
+    fun go(vararg changes: Pair<String, String?>) {
         val query =
             (ctx.route.queryParams + changes)
                 .entries
@@ -80,11 +79,11 @@ fun rememberListDetail(): ListDetailState {
     return remember(ctx) { ListDetailState(ctx) }
 }
 
-private val ListWidth by StyleVariable<CSSLengthNumericValue>()
+/** The list's width until the visitor drags the handle. */
 
 val ListPaneStyle =
     CssStyle {
-        base { Modifier.position(Position.Relative).minWidth(0.px) }
+        base { Modifier.position(Position.Relative).minWidth(0.px).minHeight(100.vh) }
         cssRule(WindowSize.Panes) {
             // The detail keeps 600 px. On its first screen, the app takes its 46 % before it has its sidebar: they are the window's
             Modifier.flexShrink(0).styleModifier { property("width", "clamp(480px, var(--list-width, 46vw), 100% - 600px)") }

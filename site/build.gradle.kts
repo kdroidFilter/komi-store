@@ -21,11 +21,6 @@ private val appResources = rootDir.resolve("core/presentation/src/commonMain/com
 
 kobweb {
     app {
-        export {
-            // Repositories, developers… are not known in advance: a static host answers their addresses with this page
-            // Not a repository's: in a window with panes it goes to the list's address, and leaves an empty page here
-            addExtraRoute("/developer/login", exportPath = "404.html")
-        }
         index {
             lang.set("en")
             description.set(siteDescription)
@@ -119,4 +114,11 @@ kotlin {
             }
         }
     }
+}
+
+// Repositories, developers… are not known in advance: a static host answers their addresses with this page, which has
+// no content of its own. The export of a route with a parameter comes out empty in Kobweb 0.25.1
+tasks.named("kobwebExport") {
+    val site = layout.projectDirectory.dir(".kobweb/site").asFile
+    doLast { site.resolve("index.html").copyTo(site.resolve("404.html"), overwrite = true) }
 }

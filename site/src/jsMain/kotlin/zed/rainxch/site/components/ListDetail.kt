@@ -86,9 +86,10 @@ val ListPaneStyle =
     CssStyle {
         base { Modifier.position(Position.Relative).minWidth(0.px) }
         cssRule(WindowSize.Panes) {
-            // The detail keeps 600 px. The app takes its 46 % before it has its sidebar: they are the window's
+            // The detail keeps 600 px. On its first screen, the app takes its 46 % before it has its sidebar: they are the window's
             Modifier.flexShrink(0).styleModifier { property("width", "clamp(480px, var(--list-width, 46vw), 100% - 600px)") }
         }
+        cssRule(WindowSize.Panes, ".narrow") { Modifier.styleModifier { property("width", "clamp(480px, var(--list-width, 46%), 100% - 600px)") } }
     }
 
 val DetailPaneStyle =
@@ -142,11 +143,12 @@ val PaneHandleStyle =
 @Composable
 fun ListDetail(
     state: ListDetailState,
+    narrow: Boolean = false,
     list: @Composable () -> Unit,
 ) {
     val panes = WindowSize.hasPanes()
     Div(Modifier.thenIf(panes) { Modifier.display(DisplayStyle.Flex).alignItems(AlignItems.FlexStart) }.toAttrs()) {
-        Div(ListPaneStyle.toModifier().toAttrs()) { list() }
+        Div(ListPaneStyle.toModifier().thenIf(narrow) { Modifier.classNames("narrow") }.toAttrs()) { list() }
         if (panes) {
             PaneHandle()
             Section(DetailPaneStyle.toModifier().toAttrs()) {

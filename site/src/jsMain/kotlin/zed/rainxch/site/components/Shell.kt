@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.varabyte.kobweb.compose.css.Isolation
 import com.varabyte.kobweb.compose.css.PointerEvents
 import com.varabyte.kobweb.compose.dom.ref
 import com.varabyte.kobweb.compose.ui.Modifier
@@ -46,7 +47,7 @@ val ShellStyle =
 
 val PageAreaStyle =
     CssStyle {
-        base { Modifier.position(Position.Relative).minWidth(0.px).flexGrow(1).minHeight(100.vh) }
+        base { Modifier.position(Position.Relative).isolation(Isolation.Isolate).minWidth(0.px).flexGrow(1).minHeight(100.vh) }
         cssRule(CSSMediaQuery.Raw(WindowSize.PHONE), ".tab") { Modifier.padding(bottom = BottomBarHeight) }
         cssRule(CSSMediaQuery.Raw(WindowSize.PHONE), ":is([data-personality=classic] *).tab") { Modifier.padding(bottom = 80.px) }
     }
@@ -157,6 +158,8 @@ val PaperStyle =
             .height(100.vh)
             .margin(bottom = (-100).vh)
             .pointerEvents(PointerEvents.None)
+            // Under what is on the screen, over the background of the nearest `isolation`
+            .zIndex(-1)
     }
 
 @Composable

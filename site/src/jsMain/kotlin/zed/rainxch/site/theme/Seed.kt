@@ -13,6 +13,7 @@ import com.materialkolor.scheme.DynamicScheme
 import com.materialkolor.scheme.SchemeTonalSpot
 import com.materialkolor.score.Score
 import com.varabyte.kobweb.compose.css.Background
+import com.varabyte.kobweb.compose.css.Isolation
 import com.varabyte.kobweb.compose.css.StyleVariable
 import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.modifiers.*
@@ -58,7 +59,7 @@ fun SeededTheme(
 
 val SeededStyle =
     CssStyle.base {
-        Modifier.minHeight(100.vh).backgroundColor(Palette.Background.value()).color(Palette.OnBackground.value())
+        Modifier.isolation(Isolation.Isolate).minHeight(100.vh).backgroundColor(Palette.Background.value()).color(Palette.OnBackground.value())
     }
 
 private suspend fun seedOf(url: String): Int? {

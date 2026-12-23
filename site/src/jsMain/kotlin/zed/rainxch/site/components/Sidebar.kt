@@ -173,7 +173,16 @@ private fun SidebarHeading(
         Div(Modifier.size(30.px, 2.5.px).margin(leftRight = autoLength).backgroundColor(Palette.Outline.value()).toAttrs())
     }
     Div(WideOnlyStyle.toModifier().toAttrs()) {
-        Div(Modifier.display(DisplayStyle.Flex).alignItems(AlignItems.Center).gap(6.px).padding(top = 4.px, left = 4.px, bottom = 2.px).toAttrs()) {
+        Div(
+            Modifier
+                .display(DisplayStyle.Flex)
+                .alignItems(AlignItems.Center)
+                .gap(6.px)
+                .padding(top = 4.px, left = 4.px, bottom = 2.px)
+                // Compose makes a line of Japanese 17 high, whatever its line height
+                .thenIf(isManga()) { Modifier.minHeight(23.px) }
+                .toAttrs(),
+        ) {
             KomiText(stringResource(title), role = TextRole.Overline, color = Palette.OnSurfaceVariant.value(), maxLines = 1, tag = "h2")
             if (isManga()) KomiText(stringResource(jp), role = TextRole.Caption, color = Palette.OnSurfaceVariant.value(), maxLines = 1)
         }

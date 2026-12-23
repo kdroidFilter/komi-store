@@ -15,13 +15,12 @@ class PresentationRulesTest {
     }
 
     @Test
-    fun view_models_live_in_presentation_or_app_modules() {
+    fun view_models_live_in_the_common_module() {
         production
             .classes()
             .filter { it.hasParentWithName("ViewModel") }
             .assertTrue {
-                it.containingFile.layer == Layer.Presentation ||
-                    it.containingFile.relativePath.startsWith("composeApp/")
+                it.containingFile.relativePath.startsWith("viewmodels/")
             }
     }
 

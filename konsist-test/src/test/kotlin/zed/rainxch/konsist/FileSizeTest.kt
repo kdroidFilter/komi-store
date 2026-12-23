@@ -30,20 +30,20 @@ class FileSizeTest {
 
         val OVERSIZED =
             setOf(
-                "feature/details/presentation/src/commonMain/kotlin/zed/rainxch/details/presentation/DetailsViewModel.kt",
-                "feature/apps/presentation/src/commonMain/kotlin/zed/rainxch/apps/presentation/AppsViewModel.kt",
-                "feature/tweaks/presentation/src/commonMain/kotlin/zed/rainxch/tweaks/presentation/TweaksViewModel.kt",
+                "viewmodels/src/commonMain/kotlin/zed/rainxch/details/presentation/DetailsViewModel.kt",
+                "viewmodels/src/commonMain/kotlin/zed/rainxch/apps/presentation/AppsViewModel.kt",
+                "viewmodels/src/commonMain/kotlin/zed/rainxch/tweaks/presentation/TweaksViewModel.kt",
                 "core/data/src/jvmMain/kotlin/zed/rainxch/core/data/services/DesktopInstaller.kt",
                 "feature/search/presentation/src/commonMain/kotlin/zed/rainxch/search/presentation/SearchRoot.kt",
                 "composeApp/src/commonMain/kotlin/zed/rainxch/githubstore/app/navigation/AppNavigation.kt",
-                "feature/search/presentation/src/commonMain/kotlin/zed/rainxch/search/presentation/SearchViewModel.kt",
+                "viewmodels/src/commonMain/kotlin/zed/rainxch/search/presentation/SearchViewModel.kt",
                 "feature/apps/presentation/src/commonMain/kotlin/zed/rainxch/apps/presentation/components/LinkAppBottomSheet.kt",
                 "feature/details/data/src/commonMain/kotlin/zed/rainxch/details/data/repository/DetailsRepositoryImpl.kt",
-                "feature/apps/presentation/src/commonMain/kotlin/zed/rainxch/apps/presentation/import/ExternalImportViewModel.kt",
-                "feature/auth/presentation/src/commonMain/kotlin/zed/rainxch/auth/presentation/AuthenticationViewModel.kt",
+                "viewmodels/src/commonMain/kotlin/zed/rainxch/apps/presentation/import/ExternalImportViewModel.kt",
+                "viewmodels/src/commonMain/kotlin/zed/rainxch/auth/presentation/AuthenticationViewModel.kt",
                 "feature/auth/presentation/src/commonMain/kotlin/zed/rainxch/auth/presentation/AuthenticationRoot.kt",
                 "feature/details/presentation/src/commonMain/kotlin/zed/rainxch/details/presentation/DetailsRoot.kt",
-                "core/data/src/commonMain/kotlin/zed/rainxch/core/data/services/DefaultDownloadOrchestrator.kt",
+                "core/data/src/localMain/kotlin/zed/rainxch/core/data/services/DefaultDownloadOrchestrator.kt",
             )
     }
 }

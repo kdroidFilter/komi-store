@@ -49,6 +49,7 @@ kotlin {
                 implementation(libs.kotlinx.datetime)
                 implementation(libs.bundles.koin.common)
                 implementation(libs.bundles.ktor.common)
+                implementation(libs.touchlab.kermit)
                 implementation(libs.markdown.parser)
             }
         }

@@ -8,7 +8,7 @@ import zed.rainxch.core.data.services.LocalizationManager
 import zed.rainxch.core.domain.logging.KomiStoreLogger
 import zed.rainxch.core.domain.model.announcement.WhatsNewEntry
 import zed.rainxch.core.domain.repository.WhatsNewLoader
-import zed.rainxch.githubstore.core.presentation.res.Res
+import zed.rainxch.core.presentation.texts.textSource
 
 class WhatsNewLoaderImpl(
     private val localizationManager: LocalizationManager,
@@ -53,9 +53,9 @@ class WhatsNewLoaderImpl(
                     localizationManager.getPrimaryLanguageCode()
             }
         val paths = LinkedHashSet<String>()
-        if (full.isNotBlank()) paths += "files/whatsnew/$full/$versionCode.json"
-        if (primary.isNotBlank() && primary != full) paths += "files/whatsnew/$primary/$versionCode.json"
-        paths += "files/whatsnew/$versionCode.json"
+        if (full.isNotBlank()) paths += "whatsnew/$full/$versionCode.json"
+        if (primary.isNotBlank() && primary != full) paths += "whatsnew/$primary/$versionCode.json"
+        paths += "whatsnew/$versionCode.json"
         return paths.toList()
     }
 
@@ -64,7 +64,7 @@ class WhatsNewLoaderImpl(
         warnOnMissing: Boolean,
     ): WhatsNewEntry? =
         try {
-            val bytes = Res.readBytes(path)
+            val bytes = textSource.file(path)
             val text = bytes.decodeToString()
             json.decodeFromString(WhatsNewEntryDto.serializer(), text).toDomain()
         } catch (e: CancellationException) {

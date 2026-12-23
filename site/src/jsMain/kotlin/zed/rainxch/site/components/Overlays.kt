@@ -117,6 +117,7 @@ fun Modal(
 ) {
     var leaving by remember { mutableStateOf(false) }
     val close = { leaving = true }
+    val phone = !WindowSize.isDesktop()
     if (leaving) {
         LaunchedEffect(Unit) {
             delay(LEAVE_MS.milliseconds)
@@ -131,6 +132,8 @@ fun Modal(
             .thenIf(leaving) { Modifier.classNames("leaving") }
             .then(modifier)
             .toAttrs {
+                // The browser gives the focus to the first field, which opens the keyboard of a phone
+                if (phone) attr("autofocus", "")
                 ref { dialog ->
                     dialog.showModal()
                     onDispose { dialog.close() }

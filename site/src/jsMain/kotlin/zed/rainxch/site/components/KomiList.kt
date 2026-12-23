@@ -89,7 +89,8 @@ val ListItemStyle =
             Modifier.content("").position(Position.Absolute).left(0.px).right(0.px).bottom(0.px).pointerEvents(PointerEvents.None)
         }
         manga(":not(:last-child)::after") { Modifier.height(2.px).backgroundColor(Palette.Outline.value()) }
-        classic(":not(:last-child)::after") { Modifier.height(1.px).backgroundColor(Palette.OutlineVariant.value()) }
+        // The rounded corners of the row cut its line
+        classic(":not(:last-child)::after") { Modifier.left(8.px).right(8.px).height(1.px).backgroundColor(Palette.OutlineVariant.value()) }
         classic(":is(.tiles > *)::after") { Modifier.display(DisplayStyle.None) }
     }
 

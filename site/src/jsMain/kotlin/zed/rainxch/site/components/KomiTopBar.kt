@@ -152,12 +152,18 @@ private fun TopBarTitle(
 
 /** Goes back in the history, or to [fallback] when the visitor came straight to this page. */
 @Composable
+fun rememberBack(fallback: String): () -> Unit {
+    val router = rememberPageContext().router
+    return { if (VisitedPages.canGoBack) window.history.back() else router.navigateTo(fallback) }
+}
+
+/** Goes back in the history, or to [fallback] when the visitor came straight to this page. */
+@Composable
 fun BackButton(
     fallback: String,
     onBack: (() -> Unit)? = null,
 ) {
-    val router = rememberPageContext().router
-    val back = onBack ?: { if (VisitedPages.canGoBack) window.history.back() else router.navigateTo(fallback) }
+    val back = onBack ?: rememberBack(fallback)
     val label = stringResource(Texts.navigate_back)
     if (isManga()) {
         KomiIconButton(Icons.AutoMirrored.Filled.ArrowBack, label, back)

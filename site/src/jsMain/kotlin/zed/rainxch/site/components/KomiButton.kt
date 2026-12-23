@@ -58,6 +58,16 @@ val ButtonColorsStyle =
         manga(".outline") { Modifier.border { color(Color.currentColor) } }
         manga(".text") { Modifier.setVariable(BorderWidth, 0.px) }
         manga(":disabled") { Modifier.opacity(0.45) }
+        // The app fades the face and the shadow apart: the shadow, which CSS cuts under the face, darkens it
+        manga(":is(.primary, .tonal, .destructive):disabled") {
+            val shadow = Palette.Shadow.value().faded(35.5)
+            Modifier.opacity(0.7).styleModifier {
+                property("background-image", "linear-gradient($shadow, $shadow)")
+                property("background-origin", "border-box")
+                property("box-shadow", "${InkShadow.value()} ${InkShadow.value()} 0 ${Palette.Shadow.value().faded(64.5)}")
+            }
+        }
+        manga(":is(.primary, .tonal, .destructive):disabled > *") { Modifier.opacity(0.645) }
         // Without a face of its own, the button only goes down a pixel
         manga(":is(.outline, .text)") { Modifier.transition(*Motion.Default.on("translate")) }
         manga(":is(.outline, .text):not(:disabled):active") { Modifier.styleModifier { property("translate", "0 1px") } }

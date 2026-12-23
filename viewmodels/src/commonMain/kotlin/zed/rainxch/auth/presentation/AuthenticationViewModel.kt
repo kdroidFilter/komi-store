@@ -798,7 +798,7 @@ class AuthenticationViewModel(
 
         private const val MAX_POLL_INTERVAL_MS = 15_000L
 
-        private const val PAT_SETTINGS_URL = "https://github.com/settings/tokens/new"
+        const val PAT_SETTINGS_URL = "https://github.com/settings/tokens/new"
 
         private val SAVED_STATE_KEYS =
             listOf(

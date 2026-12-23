@@ -57,6 +57,7 @@ import zed.rainxch.site.components.CardActions
 import zed.rainxch.site.components.CardFeed
 import zed.rainxch.site.components.CenteredStyle
 import zed.rainxch.site.components.CircularProgress
+import zed.rainxch.site.components.HiddenTitle
 import zed.rainxch.site.components.IconButtonSize
 import zed.rainxch.site.components.IconButtonStyle
 import zed.rainxch.site.components.KomiBadge
@@ -129,7 +130,10 @@ fun SearchPage() {
     ListDetail(listDetail, narrow = true) {
         Screen(
             title = listOf(query, stringResource(Texts.bottom_nav_search_title), "Komi Store").filter { it.isNotEmpty() }.joinToString(" | "),
-            topBar = { SearchBar(state, onAction) },
+            topBar = {
+                HiddenTitle(stringResource(Texts.bottom_nav_search_title))
+                SearchBar(state, onAction)
+            },
         ) {
             Div(Modifier.position(Position.Relative).padding(leftRight = 12.px).toAttrs()) {
                 if (state.detectedLinks.isNotEmpty()) DetectedLinks(state.detectedLinks)

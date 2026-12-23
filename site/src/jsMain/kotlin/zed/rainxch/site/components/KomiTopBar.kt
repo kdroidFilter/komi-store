@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import com.varabyte.kobweb.compose.css.AlignItems
 import com.varabyte.kobweb.compose.css.Background
 import com.varabyte.kobweb.compose.css.Overflow
+import com.varabyte.kobweb.compose.css.WhiteSpace
 import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.modifiers.*
 import com.varabyte.kobweb.compose.ui.styleModifier
@@ -119,7 +120,7 @@ private fun TitleBar(
                     .alignItems(if (centerTitle) AlignItems.Center else AlignItems.Stretch)
                     .toAttrs(),
             ) {
-                TopBarTitle(title, titleAccent, compact)
+                if (title.isNotEmpty()) TopBarTitle(title, titleAccent, compact)
                 subtitle?.let {
                     KomiText(it, role = if (isManga()) TextRole.Overline else TextRole.Caption, color = Palette.OnSurfaceVariant.value(), maxLines = 1, ellipsis = true)
                 }
@@ -148,6 +149,21 @@ private fun TopBarTitle(
             Text(title.drop(start + accent.length))
         }
     }
+}
+
+/** The title of a page whose picture has none: for screen readers and search engines. */
+@Composable
+fun HiddenTitle(title: String) {
+    H1(
+        Modifier
+            .position(Position.Absolute)
+            .size(1.px)
+            .overflow(Overflow.Hidden)
+            .whiteSpace(WhiteSpace.NoWrap)
+            // clip-path has no type
+            .styleModifier { property("clip-path", "inset(50%)") }
+            .toAttrs(),
+    ) { Text(title) }
 }
 
 /** Goes back in the history, or to [fallback] when the visitor came straight to this page. */

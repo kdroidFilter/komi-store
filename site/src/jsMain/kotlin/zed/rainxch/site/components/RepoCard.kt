@@ -113,7 +113,7 @@ fun RepoCard(
             }
         } else if (platforms.isNotEmpty()) {
             Div(Modifier.display(DisplayStyle.Flex).flexWrap(FlexWrap.Wrap).gap(7.px).margin(top = gap).toAttrs()) {
-                platforms.forEach { KomiChip(it.label, icon = it.icon) }
+                platforms.forEach { KomiChip(it.label, icon = it.icon, iconSize = 14) }
             }
         }
         Divider(modifier = Modifier.margin(top = if (compact) 9.px else 12.px))

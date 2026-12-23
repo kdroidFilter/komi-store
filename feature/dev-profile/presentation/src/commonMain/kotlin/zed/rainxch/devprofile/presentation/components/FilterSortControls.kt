@@ -25,6 +25,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
+import zed.rainxch.core.presentation.texts.stringResource
+import zed.rainxch.devprofile.presentation.labelText
 import zed.rainxch.core.presentation.components.icon.KomiIcon
 import zed.rainxch.core.presentation.components.inputs.KomiTextField
 import zed.rainxch.core.presentation.components.overlays.KomiDropdown
@@ -36,18 +38,11 @@ import zed.rainxch.devprofile.domain.model.RepoFilterType
 import zed.rainxch.devprofile.domain.model.RepoSortType
 import zed.rainxch.devprofile.presentation.DeveloperProfileAction
 import zed.rainxch.githubstore.core.presentation.res.Res
-import zed.rainxch.githubstore.core.presentation.res.filter_favorites
-import zed.rainxch.githubstore.core.presentation.res.filter_installed
-import zed.rainxch.githubstore.core.presentation.res.filter_with_installable
-import zed.rainxch.githubstore.core.presentation.res.filter_with_releases
 import zed.rainxch.githubstore.core.presentation.res.repositories
 import zed.rainxch.githubstore.core.presentation.res.repository_singular
 import zed.rainxch.githubstore.core.presentation.res.search_repositories
 import zed.rainxch.githubstore.core.presentation.res.showing_x_of_y_repositories
 import zed.rainxch.githubstore.core.presentation.res.sort
-import zed.rainxch.githubstore.core.presentation.res.sort_most_stars
-import zed.rainxch.githubstore.core.presentation.res.sort_name
-import zed.rainxch.githubstore.core.presentation.res.sort_recently_updated
 
 @Composable
 fun FilterSortControls(
@@ -86,12 +81,7 @@ fun FilterSortControls(
             ) {
                 RepoFilterType.entries.forEach { filter ->
                     FilterPill(
-                        label = when (filter) {
-                            RepoFilterType.WITH_RELEASES -> stringResource(Res.string.filter_with_releases)
-                            RepoFilterType.WITH_INSTALLABLE -> stringResource(Res.string.filter_with_installable)
-                            RepoFilterType.INSTALLED -> stringResource(Res.string.filter_installed)
-                            RepoFilterType.FAVORITES -> stringResource(Res.string.filter_favorites)
-                        },
+                        label = stringResource(filter.labelText),
                         isSelected = currentFilter == filter,
                         onClick = { onAction(DeveloperProfileAction.OnFilterChange(filter)) },
                     )
@@ -172,11 +162,7 @@ private fun SortButton(
             .map { sort ->
                 KomiMenuItem(
                     id = sort.name,
-                    label = when (sort) {
-                        RepoSortType.UPDATED -> stringResource(Res.string.sort_recently_updated)
-                        RepoSortType.STARS -> stringResource(Res.string.sort_most_stars)
-                        RepoSortType.NAME -> stringResource(Res.string.sort_name)
-                    },
+                    label = stringResource(sort.labelText),
                 )
             }
             .toImmutableList(),

@@ -18,24 +18,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.stringResource
+import zed.rainxch.core.presentation.texts.stringResource
+import zed.rainxch.repopages.presentation.utils.severityText
+import zed.rainxch.repopages.presentation.utils.metaText
 import zed.rainxch.core.presentation.components.scaffold.KomiScaffold
 import zed.rainxch.core.presentation.components.surfaces.KomiSurface
 import zed.rainxch.core.presentation.components.text.KomiText
 import zed.rainxch.core.presentation.components.text.KomiTextRole
 import zed.rainxch.core.presentation.locals.LocalPersonality
 import zed.rainxch.core.presentation.locals.LocalStatusColors
-import zed.rainxch.core.presentation.utils.formatIsoDateOrRaw
 import zed.rainxch.githubstore.core.presentation.res.Res
 import zed.rainxch.githubstore.core.presentation.res.repo_pages_security_advisories_header
 import zed.rainxch.githubstore.core.presentation.res.repo_pages_security_no_advisories
 import zed.rainxch.githubstore.core.presentation.res.repo_pages_security_no_policy
 import zed.rainxch.githubstore.core.presentation.res.repo_pages_security_policy_header
 import zed.rainxch.githubstore.core.presentation.res.repo_pages_security_title
-import zed.rainxch.githubstore.core.presentation.res.repo_pages_severity_critical
-import zed.rainxch.githubstore.core.presentation.res.repo_pages_severity_high
-import zed.rainxch.githubstore.core.presentation.res.repo_pages_severity_low
-import zed.rainxch.githubstore.core.presentation.res.repo_pages_severity_medium
-import zed.rainxch.githubstore.core.presentation.res.repo_pages_severity_unknown
 import zed.rainxch.repopages.domain.model.AdvisorySeverity
 import zed.rainxch.repopages.domain.model.SecurityAdvisory
 import zed.rainxch.repopages.domain.model.SecurityOverview
@@ -167,10 +164,6 @@ private fun SectionHeader(text: String) {
 @Composable
 private fun AdvisoryCard(advisory: SecurityAdvisory) {
     val colors = LocalPersonality.current.colors
-    val publishedDate =
-        remember(advisory.publishedAt) {
-            advisory.publishedAt?.let { formatIsoDateOrRaw(it) }
-        }
     KomiSurface(
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -187,14 +180,7 @@ private fun AdvisoryCard(advisory: SecurityAdvisory) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SeverityBadge(advisory.severity)
 
-                val meta =
-                    buildString {
-                        advisory.cveId?.let { append(it) }
-                        publishedDate?.let {
-                            if (isNotEmpty()) append(" · ")
-                            append(it)
-                        }
-                    }
+                val meta = remember(advisory) { advisory.metaText }
                 if (meta.isNotEmpty()) {
                     KomiText(
                         text = meta,
@@ -223,14 +209,7 @@ private fun SeverityBadge(severity: AdvisorySeverity) {
             AdvisorySeverity.LOW -> statusColors.severityLow
             AdvisorySeverity.UNKNOWN -> statusColors.severityUnknown
         }
-    val label =
-        when (severity) {
-            AdvisorySeverity.CRITICAL -> stringResource(Res.string.repo_pages_severity_critical)
-            AdvisorySeverity.HIGH -> stringResource(Res.string.repo_pages_severity_high)
-            AdvisorySeverity.MEDIUM -> stringResource(Res.string.repo_pages_severity_medium)
-            AdvisorySeverity.LOW -> stringResource(Res.string.repo_pages_severity_low)
-            AdvisorySeverity.UNKNOWN -> stringResource(Res.string.repo_pages_severity_unknown)
-        }
+    val label = stringResource(severity.severityText)
     KomiText(
         text = label,
         role = KomiTextRole.LabelSmall,

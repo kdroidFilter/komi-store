@@ -36,6 +36,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
+import zed.rainxch.devprofile.presentation.bioParts
+import zed.rainxch.devprofile.presentation.blogLink
+import zed.rainxch.devprofile.presentation.companyLink
+import zed.rainxch.devprofile.presentation.twitterLink
 import zed.rainxch.core.presentation.components.GitHubStoreImage
 import zed.rainxch.core.presentation.components.icon.KomiIcon
 import zed.rainxch.core.presentation.components.surfaces.KomiSurface
@@ -50,8 +54,6 @@ import zed.rainxch.githubstore.core.presentation.res.dev_profile_org_badge
 import zed.rainxch.githubstore.core.presentation.res.followers
 import zed.rainxch.githubstore.core.presentation.res.following
 import zed.rainxch.githubstore.core.presentation.res.profile_repos
-
-private val MentionRegex = Regex("(?<![A-Za-z0-9-])@([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}[A-Za-z0-9])?)")
 
 @Composable
 fun ProfileInfoCard(
@@ -129,29 +131,27 @@ private fun BioText(bio: String, onMention: (String) -> Unit) {
     val colors = LocalPersonality.current.colors
     val annotated = remember(bio, colors.primary) {
         buildAnnotatedString {
-            var cursor = 0
-            for (match in MentionRegex.findAll(bio)) {
-                if (match.range.first > cursor) {
-                    append(bio.substring(cursor, match.range.first))
+            for (part in bioParts(bio)) {
+                val login = part.login
+                if (login == null) {
+                    append(part.text)
+                    continue
                 }
-                val handle = match.groupValues[1]
                 withLink(
                     LinkAnnotation.Clickable(
-                        tag = "mention:$handle",
+                        tag = "mention:$login",
                         styles = TextLinkStyles(
                             style = SpanStyle(
                                 color = colors.primary,
                                 fontWeight = FontWeight.SemiBold,
                             ),
                         ),
-                        linkInteractionListener = { onMention(handle) },
+                        linkInteractionListener = { onMention(login) },
                     ),
                 ) {
-                    append("@$handle")
+                    append(part.text)
                 }
-                cursor = match.range.last + 1
             }
-            if (cursor < bio.length) append(bio.substring(cursor))
         }
     }
     KomiText(
@@ -241,11 +241,13 @@ fun IdentityRailCard(
     profile: DeveloperProfile,
     onAction: (DeveloperProfileAction) -> Unit,
 ) {
-    val hasAny = profile.company?.isNotBlank() == true ||
-        profile.location?.isNotBlank() == true ||
-        profile.blog?.isNotBlank() == true ||
-        profile.twitterUsername?.isNotBlank() == true
-    if (!hasAny) return
+    val company = profile.companyLink
+    val location = profile.location?.takeIf { it.isNotBlank() }
+    val webLinks = listOfNotNull(
+        profile.blogLink?.let { Icons.Default.Link to it },
+        profile.twitterLink?.let { Icons.Default.Tag to it },
+    )
+    if (company == null && location == null && webLinks.isEmpty()) return
 
     KomiSurface(
         modifier = Modifier.fillMaxWidth(),
@@ -257,43 +259,26 @@ fun IdentityRailCard(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            profile.company?.takeIf { it.isNotBlank() }?.let { company ->
-                val trimmed = company.trim()
-                if (trimmed.startsWith("@") && trimmed.length > 1) {
-                    val handle = trimmed.removePrefix("@")
+            company?.let {
+                val login = it.login
+                if (login != null) {
                     LinkChip(
                         icon = Icons.Default.Business,
-                        text = trimmed,
-                        onClick = { onAction(DeveloperProfileAction.OnNavigateToUser(handle)) },
+                        text = it.text,
+                        onClick = { onAction(DeveloperProfileAction.OnNavigateToUser(login)) },
                     )
                 } else {
-                    StaticChip(icon = Icons.Default.Business, text = trimmed)
+                    StaticChip(icon = Icons.Default.Business, text = it.text)
                 }
             }
 
-            profile.location?.takeIf { it.isNotBlank() }?.let { location ->
-                StaticChip(icon = Icons.Default.LocationOn, text = location)
-            }
+            location?.let { StaticChip(icon = Icons.Default.LocationOn, text = it) }
 
-            profile.blog?.takeIf { it.isNotBlank() }?.let { blog ->
-                val display = blog.removePrefix("https://").removePrefix("http://")
+            webLinks.forEach { (icon, link) ->
                 LinkChip(
-                    icon = Icons.Default.Link,
-                    text = display,
-                    onClick = {
-                        val url = if (!blog.startsWith("http")) "https://$blog" else blog
-                        onAction(DeveloperProfileAction.OnOpenLink(url))
-                    },
-                )
-            }
-
-            profile.twitterUsername?.takeIf { it.isNotBlank() }?.let { twitter ->
-                LinkChip(
-                    icon = Icons.Default.Tag,
-                    text = "@$twitter",
-                    onClick = {
-                        onAction(DeveloperProfileAction.OnOpenLink("https://twitter.com/$twitter"))
-                    },
+                    icon = icon,
+                    text = link.text,
+                    onClick = { link.url?.let { onAction(DeveloperProfileAction.OnOpenLink(it)) } },
                 )
             }
         }

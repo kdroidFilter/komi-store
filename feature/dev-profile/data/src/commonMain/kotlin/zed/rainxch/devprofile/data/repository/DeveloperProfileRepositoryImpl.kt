@@ -18,7 +18,7 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import zed.rainxch.core.data.local.db.dao.InstalledAppDao
+import zed.rainxch.core.domain.repository.InstalledAppsRepository
 import zed.rainxch.core.data.network.BackendApiClient
 import zed.rainxch.core.data.network.GitHubClientProvider
 import zed.rainxch.core.data.network.shouldFallbackToGithubOrRethrow
@@ -42,7 +42,7 @@ class DeveloperProfileRepositoryImpl(
     private val clientProvider: GitHubClientProvider,
     private val backendApiClient: BackendApiClient,
     private val platform: Platform,
-    private val installedAppsDao: InstalledAppDao,
+    private val installedAppsRepository: InstalledAppsRepository,
     private val favouritesRepository: FavouritesRepository,
     private val logger: KomiStoreLogger,
 ) : DeveloperProfileRepository {
@@ -204,7 +204,7 @@ class DeveloperProfileRepositoryImpl(
         repo: GitHubRepoResponse,
         favoriteIds: Set<Long>,
     ): DeveloperRepository {
-        val installedApps = installedAppsDao.getAppsByRepoId(repo.id)
+        val installedApps = installedAppsRepository.getAppsByRepoId(repo.id)
         val isFavorite = favoriteIds.contains(repo.id)
 
         val info =

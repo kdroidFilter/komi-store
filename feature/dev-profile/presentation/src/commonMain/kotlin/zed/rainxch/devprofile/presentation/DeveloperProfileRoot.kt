@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.FolderOff
 import androidx.compose.material.icons.rounded.OpenInBrowser
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
+import zed.rainxch.core.presentation.texts.stringResource
 import zed.rainxch.core.presentation.components.icon.KomiIcon
 import zed.rainxch.core.presentation.components.surfaces.KomiSurface
 import zed.rainxch.core.presentation.components.surfaces.KomiSurfaceElevation
@@ -277,13 +278,7 @@ private fun EmptyReposContent(
     filter: RepoFilterType,
     modifier: Modifier = Modifier,
 ) {
-    val message =
-        when (filter) {
-            RepoFilterType.WITH_RELEASES -> stringResource(Res.string.no_repos_with_releases)
-            RepoFilterType.WITH_INSTALLABLE -> stringResource(Res.string.no_repos_with_installable)
-            RepoFilterType.INSTALLED -> stringResource(Res.string.no_installed_repos)
-            RepoFilterType.FAVORITES -> stringResource(Res.string.no_favorite_repos)
-        }
+    val message = stringResource(filter.emptyText)
 
     val colors = LocalPersonality.current.colors
     Column(

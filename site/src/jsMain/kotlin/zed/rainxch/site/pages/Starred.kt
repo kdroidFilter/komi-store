@@ -24,9 +24,9 @@ import zed.rainxch.site.components.CardFact
 import zed.rainxch.site.components.CenteredStyle
 import zed.rainxch.site.components.CircularProgress
 import zed.rainxch.site.components.CoverLinkStyle
+import zed.rainxch.site.components.ErrorBar
 import zed.rainxch.site.components.FactChips
 import zed.rainxch.site.components.FavoriteToggle
-import zed.rainxch.site.components.IconButtonStyle
 import zed.rainxch.site.components.KomiButton
 import zed.rainxch.site.components.KomiIcon
 import zed.rainxch.site.components.KomiLinkButton
@@ -35,13 +35,11 @@ import zed.rainxch.site.components.KomiTopBar
 import zed.rainxch.site.components.LoadingIndicator
 import zed.rainxch.site.components.OverCoverLink
 import zed.rainxch.site.components.Picture
-import zed.rainxch.site.components.PlainButton
 import zed.rainxch.site.components.RepoSearch
 import zed.rainxch.site.components.SavedRepoGrid
 import zed.rainxch.site.components.Screen
 import zed.rainxch.site.components.SiteLink
 import zed.rainxch.site.components.SortMenu
-import zed.rainxch.site.components.SurfaceElevation
 import zed.rainxch.site.components.TonalBadge
 import zed.rainxch.site.components.UnderBarHeightStyle
 import zed.rainxch.site.components.innerPadding
@@ -108,7 +106,7 @@ fun StarredPage() {
                 }
             else -> StarredList(state, viewModel::onAction)
         }
-        state.errorMessage?.let { SyncError(it, { viewModel.onAction(StarredReposAction.OnDismissError) }) { retry(ButtonVariant.Text, ButtonSize.Sm) } }
+        state.errorMessage?.let { ErrorBar(it, { viewModel.onAction(StarredReposAction.OnRetrySync) }) { viewModel.onAction(StarredReposAction.OnDismissError) } }
     }
 }
 
@@ -179,32 +177,6 @@ private fun StarredCard(
         ) {
             if (repo.isInstalled) TonalBadge(stringResource(Texts.installed))
             repo.latestRelease?.let { TonalBadge(it) }
-        }
-    }
-}
-
-/** The last sync failed: over the bottom of the list. */
-@Composable
-private fun SyncError(
-    message: String,
-    onDismiss: () -> Unit,
-    retry: @Composable () -> Unit,
-) {
-    Div(Modifier.position(Position.Sticky).bottom(0.px).zIndex(5).padding(16.px).toAttrs()) {
-        Div(
-            surface(SurfaceElevation.Raised)
-                .display(DisplayStyle.Flex)
-                .alignItems(AlignItems.Center)
-                .gap(8.px)
-                .innerPadding(8, 8)
-                .role("alert")
-                .toAttrs(),
-        ) {
-            KomiText(message, Modifier.flex(1, 1, 0.px).margin(left = 8.px))
-            retry()
-            PlainButton(onDismiss, IconButtonStyle.toModifier().size(36.px).color(Palette.OnSurfaceVariant.value()).ariaLabel(stringResource(Texts.dismiss))) {
-                KomiIcon(Icons.Filled.Close)
-            }
         }
     }
 }

@@ -23,9 +23,9 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
+import zed.rainxch.devprofile.presentation.firstWeekday
 import zed.rainxch.core.presentation.components.surfaces.KomiSurface
 import zed.rainxch.core.presentation.components.text.KomiText
 import zed.rainxch.core.presentation.components.text.KomiTextRole
@@ -115,10 +115,7 @@ private fun CalendarGrid(days: List<ContributionDay>) {
     }
     val scrollState = rememberScrollState()
 
-    val firstDayOfWeek = remember(days) {
-        val first = days.firstOrNull()?.date ?: return@remember 0
-        dateToDayOfWeek(first)
-    }
+    val firstDayOfWeek = remember(days) { firstWeekday(days) }
     val totalCells = firstDayOfWeek + days.size
     val weeks = (totalCells + 6) / 7
 
@@ -181,28 +178,6 @@ private fun CalendarGrid(days: List<ContributionDay>) {
             color = colors.onSurfaceVariant,
         )
     }
-}
-
-private fun dateToDayOfWeek(iso: String): Int {
-    val parts = iso.split('-')
-    if (parts.size != 3) return 0
-    val y = parts[0].toIntOrNull() ?: return 0
-    val m = parts[1].toIntOrNull() ?: return 0
-    val d = parts[2].toIntOrNull() ?: return 0
-    return zellerDayOfWeek(y, m, d)
-}
-
-private fun zellerDayOfWeek(year: Int, month: Int, day: Int): Int {
-    var y = year
-    var m = month
-    if (m < 3) {
-        m += 12
-        y -= 1
-    }
-    val k = y % 100
-    val j = y / 100
-    val h = (day + (13 * (m + 1)) / 5 + k + k / 4 + j / 4 + 5 * j) % 7
-    return ((h + 6) % 7)
 }
 
 private fun Color.compositeOver(background: Color): Color {

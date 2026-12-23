@@ -40,7 +40,7 @@ val IconButtonStyle =
 fun KomiIconButton(
     icon: IconData,
     label: String,
-    onClick: () -> Unit,
+    onClick: () -> Unit = {},
     modifier: Modifier = Modifier,
     variant: ButtonVariant = ButtonVariant.Tonal,
     size: IconButtonSize = IconButtonSize.Md,
@@ -51,10 +51,10 @@ fun KomiIconButton(
     val face = buttonColors(variant, size.shadow, size.border).size(box.px).ariaLabel(label)
     val target = IconButtonStyle.toModifier().size(maxOf(size.box, 44).px)
     Tooltip(label, target.then(modifier)) {
-        if (href == null) {
-            PlainButton(onClick, face, enabled) { KomiIcon(icon, size = size.icon.px) }
-        } else {
-            SiteLink(href, face) { KomiIcon(icon, size = size.icon.px) }
+        when {
+            href == null -> PlainButton(onClick, face, enabled) { KomiIcon(icon, size = size.icon.px) }
+            "://" in href -> ExternalLink(href, face) { KomiIcon(icon, size = size.icon.px) }
+            else -> SiteLink(href, face) { KomiIcon(icon, size = size.icon.px) }
         }
     }
 }

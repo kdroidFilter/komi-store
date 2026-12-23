@@ -1,6 +1,7 @@
 package zed.rainxch.site.theme
 
 import org.jetbrains.compose.web.css.*
+import org.jetbrains.compose.web.dom.Label
 
 /** The text roles of the app (`KomiTextRole` and `PersonalityType`): each is a CSS class, whose look changes with the personality. */
 enum class TextRole(

@@ -26,6 +26,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.web.css.*
 import org.jetbrains.compose.web.dom.Div
+import org.jetbrains.compose.web.dom.Label
 import zed.rainxch.core.presentation.utils.label
 import zed.rainxch.site.resources.Icons
 import zed.rainxch.site.theme.Material

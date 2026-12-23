@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import zed.rainxch.core.presentation.locals.LocalPersonality
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -33,17 +32,7 @@ import com.mikepenz.markdown.compose.components.MarkdownComponentModel
 import com.mikepenz.markdown.model.ImageTransformer
 import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
-
-private const val DETAILS_INFO_PREFIX = "ghs-details"
-
-fun infoStringForDetails(infoString: String): String? {
-    val trimmed = infoString.trim()
-    return when {
-        trimmed == DETAILS_INFO_PREFIX -> ""
-        trimmed.startsWith("$DETAILS_INFO_PREFIX|") -> trimmed.removePrefix("$DETAILS_INFO_PREFIX|")
-        else -> null
-    }
-}
+import zed.rainxch.core.presentation.locals.LocalPersonality
 
 @Composable
 fun ExpandableDetails(
@@ -105,26 +94,6 @@ fun ExpandableDetails(
             }
         }
     }
-}
-
-private fun decodeDetailsSummary(encoded: String): String {
-    val out = StringBuilder()
-    var i = 0
-    while (i < encoded.length) {
-        val c = encoded[i]
-        if (c == '%' && i + 2 < encoded.length) {
-            val hex = encoded.substring(i + 1, i + 3)
-            val code = hex.toIntOrNull(16)
-            if (code != null) {
-                out.append(code.toChar())
-                i += 3
-                continue
-            }
-        }
-        out.append(c)
-        i++
-    }
-    return out.toString()
 }
 
 private fun extractFenceBody(model: MarkdownComponentModel): String {

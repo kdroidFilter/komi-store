@@ -26,26 +26,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import zed.rainxch.core.presentation.components.icon.KomiIcon
-import zed.rainxch.core.presentation.components.surfaces.KomiSurface
+import zed.rainxch.core.presentation.texts.stringResource
 import zed.rainxch.core.presentation.components.buttons.KomiButton
 import zed.rainxch.core.presentation.components.buttons.KomiButtonVariant
+import zed.rainxch.core.presentation.components.icon.KomiIcon
+import zed.rainxch.core.presentation.components.surfaces.KomiSurface
 import zed.rainxch.core.presentation.components.text.KomiText
 import zed.rainxch.core.presentation.components.text.KomiTextRole
 import zed.rainxch.core.presentation.locals.LocalPersonality
 import zed.rainxch.details.presentation.DetailsAction
+import zed.rainxch.details.presentation.model.DetailsErrorKind
 import zed.rainxch.githubstore.core.presentation.res.Res
 import zed.rainxch.githubstore.core.presentation.res.error_state_go_back
-import zed.rainxch.githubstore.core.presentation.res.error_state_subtitle_generic
-import zed.rainxch.githubstore.core.presentation.res.error_state_subtitle_not_found
-import zed.rainxch.githubstore.core.presentation.res.error_state_subtitle_offline
-import zed.rainxch.githubstore.core.presentation.res.error_state_subtitle_rate_limit
-import zed.rainxch.githubstore.core.presentation.res.error_state_title_generic
-import zed.rainxch.githubstore.core.presentation.res.error_state_title_not_found
-import zed.rainxch.githubstore.core.presentation.res.error_state_title_offline
-import zed.rainxch.githubstore.core.presentation.res.error_state_title_rate_limit
 import zed.rainxch.githubstore.core.presentation.res.retry
 
 @Composable
@@ -53,7 +46,7 @@ fun ErrorState(
     errorMessage: String,
     onAction: (DetailsAction) -> Unit,
 ) {
-    val kind = classify(errorMessage)
+    val kind = DetailsErrorKind.of(errorMessage)
     Box(
         modifier = Modifier.fillMaxSize().padding(24.dp),
         contentAlignment = Alignment.Center,
@@ -73,20 +66,20 @@ fun ErrorState(
                 IconBadge(icon = kind.icon, tint = kind.tint())
 
                 KomiText(
-                    text = stringResource(kind.titleRes),
+                    text = stringResource(kind.title),
                     role = KomiTextRole.CardTitle,
                     color = colors.onSurface,
                     textAlign = TextAlign.Center,
                 )
 
                 KomiText(
-                    text = stringResource(kind.subtitleRes),
+                    text = stringResource(kind.subtitle),
                     role = KomiTextRole.Body,
                     color = colors.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
 
-                if (kind == ErrorKind.RATE_LIMIT && errorMessage.isNotBlank()) {
+                if (kind == DetailsErrorKind.RATE_LIMIT && errorMessage.isNotBlank()) {
                     Spacer(Modifier.height(4.dp))
                     KomiText(
                         text = errorMessage,
@@ -144,60 +137,22 @@ private fun IconBadge(icon: ImageVector, tint: Color) {
     }
 }
 
-private enum class ErrorKind(
-    val icon: ImageVector,
-    val titleRes: StringResource,
-    val subtitleRes: StringResource,
-    val hideRawMessage: Boolean = false,
-) {
-    OFFLINE(
-        icon = Icons.Outlined.CloudOff,
-        titleRes = Res.string.error_state_title_offline,
-        subtitleRes = Res.string.error_state_subtitle_offline,
-        hideRawMessage = true,
-    ),
-    RATE_LIMIT(
-        icon = Icons.Outlined.HourglassEmpty,
-        titleRes = Res.string.error_state_title_rate_limit,
-        subtitleRes = Res.string.error_state_subtitle_rate_limit,
-        hideRawMessage = false,
-    ),
-    NOT_FOUND(
-        icon = Icons.Outlined.SearchOff,
-        titleRes = Res.string.error_state_title_not_found,
-        subtitleRes = Res.string.error_state_subtitle_not_found,
-        hideRawMessage = true,
-    ),
-    GENERIC(
-        icon = Icons.Outlined.SentimentDissatisfied,
-        titleRes = Res.string.error_state_title_generic,
-        subtitleRes = Res.string.error_state_subtitle_generic,
-    ),
-}
+private val DetailsErrorKind.icon: ImageVector
+    get() =
+        when (this) {
+            DetailsErrorKind.OFFLINE -> Icons.Outlined.CloudOff
+            DetailsErrorKind.RATE_LIMIT -> Icons.Outlined.HourglassEmpty
+            DetailsErrorKind.NOT_FOUND -> Icons.Outlined.SearchOff
+            DetailsErrorKind.GENERIC -> Icons.Outlined.SentimentDissatisfied
+        }
 
 @Composable
-private fun ErrorKind.tint(): Color {
+private fun DetailsErrorKind.tint(): Color {
     val colors = LocalPersonality.current.colors
     return when (this) {
-        ErrorKind.OFFLINE -> colors.primary
-        ErrorKind.RATE_LIMIT -> colors.primary
-        ErrorKind.NOT_FOUND -> colors.primary
-        ErrorKind.GENERIC -> colors.error
-    }
-}
-
-private fun classify(message: String): ErrorKind {
-    val lower = message.lowercase()
-    return when {
-        lower.contains("rate limit") || lower.contains("retry in") || lower.contains("429") ->
-            ErrorKind.RATE_LIMIT
-        lower.contains("404") || lower.contains("not found") -> ErrorKind.NOT_FOUND
-        lower.contains("unable to resolve host") ||
-            lower.contains("unknownhost") ||
-            lower.contains("connection refused") ||
-            lower.contains("network is unreachable") ||
-            lower.contains("timeout") ||
-            lower.contains("offline") -> ErrorKind.OFFLINE
-        else -> ErrorKind.GENERIC
+        DetailsErrorKind.OFFLINE -> colors.primary
+        DetailsErrorKind.RATE_LIMIT -> colors.primary
+        DetailsErrorKind.NOT_FOUND -> colors.primary
+        DetailsErrorKind.GENERIC -> colors.error
     }
 }

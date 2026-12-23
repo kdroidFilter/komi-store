@@ -12,6 +12,7 @@ import com.varabyte.kobweb.silk.style.CssLayer
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.toModifier
 import org.jetbrains.compose.web.css.*
+import org.jetbrains.compose.web.dom.Label
 import org.jetbrains.compose.web.dom.Text
 import zed.rainxch.core.presentation.utils.label
 import zed.rainxch.site.resources.IconData

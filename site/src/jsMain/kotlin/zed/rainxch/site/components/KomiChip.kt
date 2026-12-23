@@ -17,6 +17,7 @@ import com.varabyte.kobweb.silk.style.toModifier
 import org.jetbrains.compose.web.css.*
 import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.Input
+import org.jetbrains.compose.web.dom.Label
 import zed.rainxch.core.presentation.utils.label
 import zed.rainxch.site.resources.IconData
 import zed.rainxch.site.resources.Icons

@@ -1,24 +1,13 @@
 package zed.rainxch.core.presentation.utils
 
 import androidx.compose.runtime.Composable
-import org.jetbrains.compose.resources.stringResource
-import zed.rainxch.githubstore.core.presentation.res.*
+import zed.rainxch.core.presentation.texts.stringResource
 
 @Composable
-fun formatCount(count: Int): String =
-    when {
-        count >= 1_000_000 -> stringResource(Res.string.count_millions, count / 1_000_000)
-        count >= 1000 -> stringResource(Res.string.count_thousands, count / 1000)
-        else -> count.toString()
-    }
+fun formatCount(count: Int): String = formatCount(count.toLong())
 
 @Composable
-fun formatCount(count: Long): String =
-    when {
-        count >= 1_000_000L -> stringResource(Res.string.count_millions, (count / 1_000_000L).toInt())
-        count >= 1000L -> stringResource(Res.string.count_thousands, (count / 1000L).toInt())
-        else -> count.toString()
-    }
+fun formatCount(count: Long): String = shortCount(count)?.let { stringResource(it) } ?: count.toString()
 
 fun formatCompactCount(count: Long): String =
     when {

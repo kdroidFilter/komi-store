@@ -22,6 +22,7 @@ import com.varabyte.kobweb.silk.style.base
 import com.varabyte.kobweb.silk.style.toModifier
 import org.jetbrains.compose.web.css.*
 import org.jetbrains.compose.web.dom.Div
+import org.jetbrains.compose.web.dom.Label
 import org.jetbrains.compose.web.dom.Nav
 import org.koin.mp.KoinPlatform
 import zed.rainxch.core.domain.model.repository.DiscoveryPlatform

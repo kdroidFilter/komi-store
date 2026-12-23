@@ -9,12 +9,16 @@ import com.varabyte.kobweb.compose.ui.modifiers.*
 import com.varabyte.kobweb.compose.ui.thenIf
 import com.varabyte.kobweb.silk.style.CssLayer
 import com.varabyte.kobweb.silk.style.CssStyle
+import com.varabyte.kobweb.silk.style.animation.Keyframes
+import com.varabyte.kobweb.silk.style.animation.toAnimation
 import com.varabyte.kobweb.silk.style.base
 import com.varabyte.kobweb.silk.style.toModifier
 import org.jetbrains.compose.web.attributes.target
 import org.jetbrains.compose.web.css.*
 import zed.rainxch.core.presentation.utils.label
 import zed.rainxch.site.resources.IconData
+import zed.rainxch.site.resources.Icons
+import zed.rainxch.site.theme.Motion
 import zed.rainxch.site.theme.Palette
 import zed.rainxch.site.theme.classic
 
@@ -44,6 +48,11 @@ val BarButtonStyle =
         cssRule(":disabled") { Modifier.opacity(0.38) }
     }
 
+val CloseMarkKeyframes = Keyframes { from { Modifier.scale(0) } }
+
+val CloseMarkStyle =
+    CssStyle.base { Modifier.animation(CloseMarkKeyframes.toAnimation(Motion.Bouncy.duration, Motion.Bouncy.animationEasing)) }
+
 /** [href]: a page of the site, or another site's. */
 @Composable
 fun KomiIconButton(
@@ -63,7 +72,13 @@ fun KomiIconButton(
             .size(box.px)
             .ariaLabel(label)
     val target = IconButtonStyle.toModifier().size(maxOf(box, 44).px)
-    val content = @Composable { KomiIcon(icon, size = (if (inBar) 24 else size.icon).px) }
+    val content = @Composable {
+        if (inBar && LocalMenuOpen.current) {
+            KomiIcon(Icons.Filled.Close, CloseMarkStyle.toModifier(), 24.px)
+        } else {
+            KomiIcon(icon, size = (if (inBar) 24 else size.icon).px)
+        }
+    }
     Tooltip(label, target.then(modifier)) {
         when {
             href == null -> PlainButton(onClick, face, enabled) { content() }

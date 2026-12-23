@@ -83,6 +83,9 @@ val ModalStyle =
         cssRule("::backdrop") {
             Modifier.backgroundColor(Palette.ScrimOverlay.value()).animation(ScrimInKeyframes.toAnimation(200.ms))
         }
+        // Compose's own scrims: the one of its desktop dialogs, and Material's under a sheet
+        cssRule(".center::backdrop") { Modifier.backgroundColor(Colors.Black.faded(60)) }
+        classic(".bottom::backdrop") { Modifier.backgroundColor(Colors.Black.faded(32)) }
         cssRule(".leaving::backdrop") {
             Modifier.animation(ScrimOutKeyframes.toAnimation(LEAVE_MS.ms, fillMode = AnimationFillMode.Forwards))
         }

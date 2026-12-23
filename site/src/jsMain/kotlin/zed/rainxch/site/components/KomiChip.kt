@@ -115,11 +115,11 @@ fun KomiChip(
     tilt: Boolean = true,
     icon: IconData? = null,
     count: Int? = null,
-    onClick: (() -> Unit)? = null,
     onRemove: (() -> Unit)? = null,
+    onClick: (() -> Unit)? = null,
 ) {
     val filter = kind == ChipKind.Filter || kind == ChipKind.Input
-    val iconSize = if (small) 13 + (if (filter) 1 else 0) else 14 + (if (filter) 2 else 0)
+    val iconSize = if (!isManga()) 18 else if (small) 13 + (if (filter) 1 else 0) else 14 + (if (filter) 2 else 0)
     val look =
         ChipStyle
             .toModifier()

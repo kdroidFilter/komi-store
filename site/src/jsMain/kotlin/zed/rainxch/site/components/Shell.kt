@@ -13,6 +13,7 @@ import com.varabyte.kobweb.compose.dom.ref
 import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.graphics.Colors
 import com.varabyte.kobweb.compose.ui.modifiers.*
+import com.varabyte.kobweb.compose.ui.styleModifier
 import com.varabyte.kobweb.compose.ui.thenIf
 import com.varabyte.kobweb.compose.ui.toAttrs
 import com.varabyte.kobweb.core.PageContext
@@ -25,6 +26,7 @@ import com.varabyte.kobweb.silk.style.selectors.focus
 import com.varabyte.kobweb.silk.style.toModifier
 import kotlin.js.json
 import kotlinx.browser.document
+import kotlinx.browser.window
 import org.jetbrains.compose.web.attributes.rows
 import org.jetbrains.compose.web.css.*
 import org.jetbrains.compose.web.dom.Div
@@ -47,7 +49,7 @@ val ShellStyle =
 
 val PageAreaStyle =
     CssStyle {
-        base { Modifier.position(Position.Relative).isolation(Isolation.Isolate).minWidth(0.px).flexGrow(1).minHeight(100.vh) }
+        base { Modifier.position(Position.Relative).isolation(Isolation.Isolate).minWidth(0.px).styleModifier { property("overflow-x", "clip") }.flexGrow(1).minHeight(100.vh) }
         cssRule(CSSMediaQuery.Raw(WindowSize.PHONE), ".tab") { Modifier.padding(bottom = BottomBarHeight) }
         cssRule(CSSMediaQuery.Raw(WindowSize.PHONE), ":is([data-personality=classic] *).tab") { Modifier.padding(bottom = 80.px) }
     }
@@ -90,7 +92,10 @@ private fun FocusedMain(
     var main by remember { mutableStateOf<HTMLElement?>(null) }
     var shownPath by remember { mutableStateOf(path) }
     LaunchedEffect(path) {
-        if (shownPath != path) main?.asDynamic()?.focus(json("preventScroll" to true))
+        if (shownPath != path) {
+            main?.asDynamic()?.focus(json("preventScroll" to true))
+            main?.enterFrom(Destination.of(shownPath), Destination.of(path))
+        }
         shownPath = path
     }
     Main(
@@ -106,6 +111,19 @@ private fun FocusedMain(
                 }
             },
     ) { content() }
+}
+
+/** The enter transition of the app's `NavHost`: from the side of its tab, or from the right. The page it replaces is gone. */
+private fun HTMLElement.enterFrom(
+    from: Destination?,
+    to: Destination?,
+) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    val side = if (from != null && to != null && to < from) -1 else 1
+    asDynamic().animate(
+        arrayOf(json("opacity" to 0, "translate" to "calc(100% / 6 * $side)"), json()),
+        json("duration" to 300, "easing" to "cubic-bezier(0.4, 0, 0.2, 1)"),
+    )
 }
 
 /** The filters that ink the avatars of the Manga look: `inkAvatarFilter`, by day and by night. */

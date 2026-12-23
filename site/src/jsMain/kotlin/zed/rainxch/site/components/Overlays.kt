@@ -158,7 +158,7 @@ val DialogPanelStyle =
                 .display(DisplayStyle.Flex)
                 .flexDirection(FlexDirection.Column)
                 .gap(14.px)
-                .width(min(100.vw - 70.px, 560.px))
+                .width(min(100.vw - 70.px, 580.px))
                 .innerPadding(20, 20)
         }
         classic {

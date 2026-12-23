@@ -1,11 +1,12 @@
 package zed.rainxch.feed.data.repository
 
-import zed.rainxch.core.domain.utils.ioDispatcher
-import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.isSuccess
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -18,13 +19,13 @@ import zed.rainxch.core.data.dto.BackendFeedResponse
 import zed.rainxch.core.data.mappers.toSummary
 import zed.rainxch.core.data.network.BackendApiClient
 import zed.rainxch.core.data.network.OFFLINE_MIRROR_BASE
+import zed.rainxch.core.data.network.createPlatformHttpClient
 import zed.rainxch.core.domain.logging.KomiStoreLogger
 import zed.rainxch.core.domain.model.repository.DiscoveryPlatform
+import zed.rainxch.core.domain.model.settings.ProxyConfig
+import zed.rainxch.core.domain.utils.ioDispatcher
 import zed.rainxch.feed.domain.model.FeedPage
 import zed.rainxch.feed.domain.repository.FeedRepository
-import kotlin.coroutines.cancellation.CancellationException
-import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
 @OptIn(ExperimentalTime::class)
 class FeedRepositoryImpl(
@@ -39,7 +40,7 @@ class FeedRepositoryImpl(
         }
 
     private val offlineClient =
-        HttpClient {
+        createPlatformHttpClient(ProxyConfig.System).config {
             install(HttpTimeout) {
                 requestTimeoutMillis = 10_000
                 connectTimeoutMillis = 5_000

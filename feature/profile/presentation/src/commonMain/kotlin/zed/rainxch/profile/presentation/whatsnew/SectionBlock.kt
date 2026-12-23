@@ -8,9 +8,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.stringResource
+import zed.rainxch.core.presentation.texts.stringResource
 import zed.rainxch.core.domain.model.announcement.WhatsNewSection
 import zed.rainxch.core.domain.model.announcement.WhatsNewSectionType
 import zed.rainxch.core.presentation.components.surfaces.KomiSurface
@@ -18,11 +17,6 @@ import zed.rainxch.core.presentation.components.surfaces.KomiSurfaceElevation
 import zed.rainxch.core.presentation.components.text.KomiText
 import zed.rainxch.core.presentation.components.text.KomiTextRole
 import zed.rainxch.core.presentation.locals.LocalPersonality
-import zed.rainxch.githubstore.core.presentation.res.Res
-import zed.rainxch.githubstore.core.presentation.res.whats_new_section_fixed
-import zed.rainxch.githubstore.core.presentation.res.whats_new_section_heads_up
-import zed.rainxch.githubstore.core.presentation.res.whats_new_section_improved
-import zed.rainxch.githubstore.core.presentation.res.whats_new_section_new
 
 @Composable
 fun SectionBlock(section: WhatsNewSection) {
@@ -50,32 +44,10 @@ fun SectionBlock(section: WhatsNewSection) {
 @Composable
 private fun SectionLabel(type: WhatsNewSectionType) {
     val colors = LocalPersonality.current.colors
-    val label: String
-    val color: Color
-    when (type) {
-        WhatsNewSectionType.NEW -> {
-            label = stringResource(Res.string.whats_new_section_new)
-            color = colors.primary
-        }
-
-        WhatsNewSectionType.IMPROVED -> {
-            label = stringResource(Res.string.whats_new_section_improved)
-            color = colors.primary
-        }
-
-        WhatsNewSectionType.FIXED -> {
-            label = stringResource(Res.string.whats_new_section_fixed)
-            color = colors.primary
-        }
-
-        WhatsNewSectionType.HEADS_UP -> {
-            label = stringResource(Res.string.whats_new_section_heads_up)
-            color = colors.error
-        }
-    }
+    val color = if (type == WhatsNewSectionType.HEADS_UP) colors.error else colors.primary
 
     KomiText(
-        text = label,
+        text = stringResource(type.sectionText),
         role = KomiTextRole.Overline,
         color = color,
     )

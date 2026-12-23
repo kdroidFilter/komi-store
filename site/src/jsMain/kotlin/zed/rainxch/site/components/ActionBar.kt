@@ -33,6 +33,9 @@ val LocalInBar = compositionLocalOf { false }
 /** `shadowElevation` of 6 dp, under a cut shape. */
 private const val FLOATING_SHADOW = "drop-shadow(0 4px 4px #00000026) drop-shadow(0 1px 1.5px #0000004d)"
 
+/** The height of what a screen keeps under the floating bar. */
+val ActionBarLift by StyleVariable<CSSLengthNumericValue>(0.px)
+
 val ActionBarStyle =
     CssStyle.base {
         // Takes no room: it hangs from the bottom of what scrolls
@@ -44,7 +47,7 @@ val ActionBarRowStyle =
         base {
             Modifier
                 .position(Position.Absolute)
-                .bottom(0.px)
+                .bottom(ActionBarLift.value())
                 .left(0.px)
                 .right(0.px)
                 .display(DisplayStyle.Flex)

@@ -11,7 +11,7 @@ enum class GithubAlertKind(
     ;
 
     companion object {
-        private val PATTERN = Regex("""^\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)]\s*$""")
+        private val PATTERN = Regex("""^\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*$""")
 
         fun parse(blockquoteText: String): Match? {
             val stripped =

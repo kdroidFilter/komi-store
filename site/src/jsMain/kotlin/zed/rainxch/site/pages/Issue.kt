@@ -63,11 +63,16 @@ fun IssuePage() {
     val viewModel = siteViewModel<IssueDetailViewModel>(LocalPageEntry.current, owner, name, number)
     val state by viewModel.state.collectAsState()
     val error = state.errorMessage
+    var composerHeight by remember { mutableStateOf(0) }
     ObserveEvents(viewModel.events) { if (it is IssueDetailEvent.OnMessage) Toasts.show(it.message) }
 
     Screen(
         title = "${state.detail?.title ?: "#$number"} · $owner/$name | Komi Store",
-        topBar = { KomiTopBar("#$number", compact = true, backTo = SiteRoutes.repo(owner, name, section = "issues")) },
+        topBar = {
+            Div(Modifier.display(DisplayStyle.Contents).setVariable(ActionBarLift, composerHeight.px).toAttrs()) {
+                KomiTopBar("#$number", compact = true, backTo = SiteRoutes.repo(owner, name, section = "issues"))
+            }
+        },
     ) {
         val detail = state.detail
         when {
@@ -76,7 +81,7 @@ fun IssuePage() {
             detail != null ->
                 Div(IssueLayoutStyle.toModifier().toAttrs()) {
                     IssueThread(detail, state, viewModel::onAction)
-                    CommentComposer(state, viewModel::onAction)
+                    CommentComposer(state, viewModel::onAction) { composerHeight = it }
                 }
         }
     }
@@ -118,7 +123,7 @@ private fun IssueThread(
         }
         if (detail.comments.isNotEmpty()) {
             Div {
-                Divider()
+                LookDivider()
                 KomiText(stringResource(Texts.repo_pages_issue_comments_section), Modifier.margin(top = 8.px), TextRole.CardTitle, tag = "h2")
             }
             detail.comments.forEach { comment ->
@@ -162,6 +167,7 @@ private fun ThumbChip(
 private fun CommentComposer(
     state: IssueDetailUiState,
     onAction: (IssueDetailAction) -> Unit,
+    onHeight: (Int) -> Unit,
 ) {
     Div(
         surface(SurfaceElevation.Raised, SurfacePaper.Background)
@@ -169,7 +175,16 @@ private fun CommentComposer(
             .bottom(0.px)
             .zIndex(5)
             .innerPadding(8, 12)
-            .toAttrs(),
+            .toAttrs {
+                ref { composer ->
+                    val observer = NativeResizeObserver { onHeight(composer.offsetHeight) }
+                    observer.observe(composer)
+                    onDispose {
+                        observer.disconnect()
+                        onHeight(0)
+                    }
+                }
+            },
     ) {
         if (!state.isLoggedIn) {
             KomiText(stringResource(Texts.repo_pages_comment_sign_in), Modifier.margin(8.px), color = Palette.OnSurfaceVariant.value(), tag = "p")

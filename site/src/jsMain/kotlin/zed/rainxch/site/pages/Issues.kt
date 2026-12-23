@@ -40,6 +40,7 @@ import zed.rainxch.site.navigation.siteViewModel
 import zed.rainxch.site.resources.Icons
 import zed.rainxch.site.resources.stringResource
 import zed.rainxch.site.theme.Status
+import zed.rainxch.site.theme.isManga
 
 /** The issues of a repository: `IssuesRoot` in the app. */
 @Page("/repo/{owner}/{name}/issues")
@@ -51,11 +52,17 @@ fun IssuesPage() {
     val viewModel = siteViewModel<IssuesViewModel>(LocalPageEntry.current, owner, name)
     val state by viewModel.state.collectAsState()
     val title = stringResource(Texts.repo_pages_issues_title)
+    val fab: (@Composable () -> Unit)? =
+        if (state.isLoading || state.errorMessage != null) {
+            null
+        } else {
+            { KomiFab(Icons.Filled.Add, stringResource(Texts.repo_pages_new_issue), { viewModel.onAction(IssuesAction.OnOpenNewIssue) }, showLabel = true) }
+        }
     ObserveEvents(viewModel.events) { if (it is IssuesEvent.OnMessage) Toasts.show(it.message) }
 
     Screen(
         title = "$title · $owner/$name | Komi Store",
-        topBar = { KomiTopBar(title, compact = true, backTo = SiteRoutes.repo(owner, name)) },
+        topBar = { KomiTopBar(title, compact = true, backTo = SiteRoutes.repo(owner, name), fab = fab) },
     ) {
         val empty = if (state.filter == IssueState.OPEN) Texts.repo_pages_issues_empty_open else Texts.repo_pages_issues_empty_closed
         ThreadList(
@@ -81,9 +88,7 @@ fun IssuesPage() {
             if (!state.endReached && !state.isLoadingMore) LoadMoreMarker(state.issues.size) { viewModel.onAction(IssuesAction.OnLoadMore) }
             if (state.isLoadingMore) CircularProgress(24.px, Modifier.margin(topBottom = 16.px, leftRight = autoLength))
         }
-        if (!state.isLoading && state.errorMessage == null) {
-            KomiFab(Icons.Filled.Add, stringResource(Texts.repo_pages_new_issue), { viewModel.onAction(IssuesAction.OnOpenNewIssue) }, showLabel = true)
-        }
+        if (isManga()) fab?.invoke()
     }
     if (state.showNewIssueSheet) NewIssueSheet(state, viewModel::onAction)
 }

@@ -29,6 +29,7 @@ import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.H3
 import org.jetbrains.compose.web.dom.P
 import org.jetbrains.compose.web.dom.Section
+import org.jetbrains.compose.web.dom.Span
 import org.jetbrains.compose.web.dom.TagElement
 import org.jetbrains.compose.web.dom.Text
 import org.w3c.dom.HTMLElement
@@ -220,15 +221,18 @@ private fun Bio(bio: String) {
             .whiteSpace(WhiteSpace.PreWrap)
             .toAttrs(),
     ) {
-        parts.forEach { part ->
-            val login = part.login
-            if (login == null) {
-                Text(part.text)
-            } else {
-                SiteLink(
-                    SiteRoutes.developer(login),
-                    Modifier.display(DisplayStyle.Inline).color(Palette.Primary.value()).fontWeight(FontWeight.SemiBold),
-                ) { Text(part.text) }
+        // As in KomiText: the box that counts the lines doesn't trim the last one
+        Span(Modifier.display(DisplayStyle.Block).styleModifier { property("text-box", "trim-both text") }.toAttrs()) {
+            parts.forEach { part ->
+                val login = part.login
+                if (login == null) {
+                    Text(part.text)
+                } else {
+                    SiteLink(
+                        SiteRoutes.developer(login),
+                        Modifier.display(DisplayStyle.Inline).color(Palette.Primary.value()).fontWeight(FontWeight.SemiBold),
+                    ) { Text(part.text) }
+                }
             }
         }
     }

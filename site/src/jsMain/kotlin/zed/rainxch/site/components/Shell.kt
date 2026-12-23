@@ -71,7 +71,7 @@ fun PageLayout(
     Div(ShellStyle.toModifier().toAttrs()) {
         if (SiteRoutes.hasSidebar(path)) Sidebar(path, unread)
         Div(PageAreaStyle.toModifier().thenIf(section != null) { Modifier.classNames("tab") }.toAttrs()) {
-            FocusedMain(path) { PageEntryScope(content) }
+            FocusedMain(path, fullHeight = section == null) { PageEntryScope(content) }
         }
         if (section != null) {
             if (isManga()) BottomBar(section, unread) else TabCard(section, unread)
@@ -84,6 +84,7 @@ fun PageLayout(
 @Composable
 private fun FocusedMain(
     path: String,
+    fullHeight: Boolean,
     content: @Composable () -> Unit,
 ) {
     var main by remember { mutableStateOf<HTMLElement?>(null) }
@@ -96,6 +97,8 @@ private fun FocusedMain(
         Modifier
             .tabIndex(-1)
             .outline(0.px, LineStyle.None, Colors.Transparent)
+            // What hangs from the bottom of the page needs it whole
+            .thenIf(fullHeight) { Modifier.minHeight(100.vh) }
             .toAttrs {
                 ref {
                     main = it

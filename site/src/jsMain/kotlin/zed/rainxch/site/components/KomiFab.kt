@@ -67,7 +67,7 @@ val FabStyle =
         classic(".wide") { Modifier.padding(leftRight = 16.px).gap(12.px) }
     }
 
-/** `KomiFab`: the main action of a screen, at its bottom end. */
+/** `KomiFab`: the main action of a screen, at its bottom end, or in the bar of the Classic look. */
 @Composable
 fun KomiFab(
     icon: IconData,
@@ -75,14 +75,26 @@ fun KomiFab(
     onClick: () -> Unit,
     showLabel: Boolean = false,
 ) {
+    when {
+        !LocalInBar.current -> Div(FabHostStyle.toModifier().toAttrs()) { FabButton(icon, label, onClick, showLabel) }
+        showLabel -> FabButton(icon, label, onClick, showLabel = true)
+        else -> CookieButton(icon, label, onClick, Palette.PrimaryContainer.value(), Palette.OnPrimaryContainer.value())
+    }
+}
+
+@Composable
+private fun FabButton(
+    icon: IconData,
+    label: String,
+    onClick: () -> Unit,
+    showLabel: Boolean,
+) {
     val manga = isManga()
-    Div(FabHostStyle.toModifier().toAttrs()) {
-        PlainButton(
-            onClick,
-            FabStyle.toModifier().thenIf(showLabel) { Modifier.classNames("wide") }.then(RippleStyle.toModifier()).ariaLabel(label),
-        ) {
-            KomiIcon(icon, size = (if (!showLabel) (if (manga) 26 else 24) else if (manga) 22 else 20).px)
-            if (showLabel) KomiText(label, role = TextRole.LabelLarge, maxLines = 1, tag = "span")
-        }
+    PlainButton(
+        onClick,
+        FabStyle.toModifier().thenIf(showLabel) { Modifier.classNames("wide") }.then(RippleStyle.toModifier()).ariaLabel(label),
+    ) {
+        KomiIcon(icon, size = (if (!showLabel) (if (manga) 26 else 24) else if (manga) 22 else 20).px)
+        if (showLabel) KomiText(label, role = TextRole.LabelLarge, maxLines = 1, tag = "span")
     }
 }

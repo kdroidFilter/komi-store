@@ -53,6 +53,7 @@ import zed.rainxch.core.presentation.components.overlays.KomiMenuItem
 import zed.rainxch.core.presentation.components.overlays.rememberKomiToastState
 import zed.rainxch.core.presentation.components.progress.KomiCircularProgress
 import zed.rainxch.core.presentation.components.scaffold.KomiScaffold
+import zed.rainxch.core.presentation.texts.stringResource
 import zed.rainxch.tweaks.presentation.components.shell.SettingsGroup
 import zed.rainxch.tweaks.presentation.components.shell.TweaksDecorSlot
 import zed.rainxch.tweaks.presentation.components.shell.settingsRowDivider
@@ -477,7 +478,7 @@ private fun TokenRow(
                             stringResource(Res.string.host_tokens_row_valid_short, login) +
                                 " · " + stringResource(
                                     Res.string.host_tokens_row_valid_rate,
-                                    validation.rateLimitRemaining,
+                                    validation.rateLimitRemaining!!,
                                 )
                         } else {
                             stringResource(Res.string.host_tokens_row_valid_short, login)

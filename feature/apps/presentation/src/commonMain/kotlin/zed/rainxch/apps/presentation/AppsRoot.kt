@@ -291,7 +291,7 @@ fun AppsScreen(
                             text =
                                 stringResource(
                                     Res.string.last_checked,
-                                    formatLastChecked(state.lastCheckedTimestamp),
+                                    formatLastChecked(state.lastCheckedTimestamp!!),
                                 ),
                             role = KomiTextRole.Body,
                             color = colors.onSurfaceVariant,

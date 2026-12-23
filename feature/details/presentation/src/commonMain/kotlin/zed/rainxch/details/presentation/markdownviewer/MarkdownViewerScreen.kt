@@ -113,7 +113,7 @@ private fun MarkdownViewerScreen(
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             KomiText(
-                                text = state.errorMessage,
+                                text = state.errorMessage!!,
                                 role = KomiTextRole.Body,
                                 color = personalityColors.error,
                             )

@@ -126,7 +126,7 @@ fun DeveloperProfileScreen(
 
                 state.errorMessage != null && state.profile == null -> {
                     ErrorContent(
-                        message = state.errorMessage,
+                        message = state.errorMessage!!,
                         onRetry = { onAction(DeveloperProfileAction.OnRetry) },
                         modifier = Modifier.align(Alignment.Center),
                     )
@@ -148,12 +148,12 @@ fun DeveloperProfileScreen(
                         ) {
                         item {
                             ProfileInfoCard(
-                                profile = state.profile,
+                                profile = state.profile!!,
                                 onAction = onAction,
                             )
                         }
 
-                        if (!state.profile.isOrganization) {
+                        if (!state.profile!!.isOrganization) {
                             item {
                                 ContributionCalendarCard(
                                     contributions = state.contributions,
@@ -164,7 +164,7 @@ fun DeveloperProfileScreen(
 
                         item {
                             IdentityRailCard(
-                                profile = state.profile,
+                                profile = state.profile!!,
                                 onAction = onAction,
                             )
                         }
@@ -240,7 +240,7 @@ fun DeveloperProfileScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         KomiText(
-                            text = state.errorMessage,
+                            text = state.errorMessage!!,
                             role = KomiTextRole.Body,
                             color = colors.onSurface,
                             modifier = Modifier.weight(1f),

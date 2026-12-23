@@ -98,7 +98,7 @@ private fun AppItem.status(): Pair<String, LibraryStatusTone> {
     val app = installedApp
     return when {
         updateState is UpdateState.Error -> {
-            stringResource(Res.string.error_with_message, updateState.message) to LibraryStatusTone.Error
+            stringResource(Res.string.error_with_message, (updateState as UpdateState.Error).message) to LibraryStatusTone.Error
         }
 
         updateState is UpdateState.CheckingUpdate -> {

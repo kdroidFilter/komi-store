@@ -55,7 +55,7 @@ fun LazyListScope.header(
                 AppHeader(
                     author = state.userProfile,
                     release = state.selectedRelease,
-                    repository = state.repository,
+                    repository = state.repository!!,
                     installedApp = state.installedApp,
                     installedApps = state.installedApps,
                     onSelectInstalledApp = { packageName ->
@@ -74,7 +74,7 @@ fun LazyListScope.header(
                     onOwnerClick = {
                         onAction(
                             DetailsAction.OpenDeveloperProfile(
-                                state.repository.owner.login,
+                                state.repository!!.owner.login,
                             ),
                         )
                     },

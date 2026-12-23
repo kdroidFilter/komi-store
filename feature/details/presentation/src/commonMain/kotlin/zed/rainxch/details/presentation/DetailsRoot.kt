@@ -56,6 +56,7 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
+import zed.rainxch.core.presentation.texts.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import zed.rainxch.core.domain.isDesktop
@@ -83,6 +84,7 @@ import zed.rainxch.core.presentation.locals.LocalScrollbarEnabled
 import zed.rainxch.core.presentation.personality.MangaPersonality
 import zed.rainxch.core.presentation.personality.utils.KomiSeededTheme
 import zed.rainxch.core.presentation.personality.utils.PersonalityPreview
+import zed.rainxch.core.presentation.texts.stringResource
 import zed.rainxch.core.presentation.utils.ObserveAsEvents
 import zed.rainxch.core.presentation.utils.arrowKeyScroll
 import zed.rainxch.core.presentation.utils.contentWidthCap
@@ -584,7 +586,7 @@ fun DetailsScreen(
         }
 
         if (state.errorMessage != null) {
-            ErrorState(state.errorMessage, onAction)
+            ErrorState(state.errorMessage!!, onAction)
 
             return@KomiScaffold
         }
@@ -697,7 +699,7 @@ fun DetailsScreen(
 
                         state.readmeMarkdown?.let {
                             about(
-                                readmeMarkdown = state.readmeMarkdown,
+                                readmeMarkdown = state.readmeMarkdown!!,
                                 readmeLanguage = state.readmeLanguage,
                                 onTranslateLanguage = onTranslateLanguage,
                             )

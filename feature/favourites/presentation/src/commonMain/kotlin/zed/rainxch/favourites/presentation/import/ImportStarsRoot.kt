@@ -136,7 +136,7 @@ private fun UsernameInputPanel(
 
         if (state.errorMessage != null) {
             KomiText(
-                text = state.errorMessage,
+                text = state.errorMessage!!,
                 role = KomiTextRole.Body,
                 color = colors.error,
             )
@@ -278,7 +278,7 @@ private fun CandidateRow(
 
             if (!candidate.description.isNullOrBlank()) {
                 KomiText(
-                    text = candidate.description,
+                    text = candidate.description!!,
                     role = KomiTextRole.Body,
                     color = colors.onSurfaceVariant,
                     maxLines = 2,

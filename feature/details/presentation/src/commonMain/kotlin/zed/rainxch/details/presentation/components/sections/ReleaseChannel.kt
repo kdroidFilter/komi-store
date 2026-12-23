@@ -121,7 +121,7 @@ fun LazyListScope.releaseChannel(
                                 label =
                                     stringResource(
                                         Res.string.action_switch_to_stable,
-                                        state.latestStableRelease.tagName,
+                                        state.latestStableRelease!!.tagName,
                                     ),
                                 icon = Icons.Default.Restore,
                                 tint = colors.primary,
@@ -135,15 +135,15 @@ fun LazyListScope.releaseChannel(
 
             if (state.stalledStableSinceDays != null) {
                 val title =
-                    if (state.stalledStableSinceDays >= 30) {
+                    if (state.stalledStableSinceDays!! >= 30) {
                         stringResource(
                             Res.string.stalled_project_warning_months,
-                            state.stalledStableSinceDays / 30,
+                            state.stalledStableSinceDays!! / 30,
                         )
                     } else {
                         stringResource(
                             Res.string.stalled_project_warning_days,
-                            state.stalledStableSinceDays,
+                            state.stalledStableSinceDays!!,
                         )
                     }
                 Row(

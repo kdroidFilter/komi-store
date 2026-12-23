@@ -208,7 +208,7 @@ private fun ReviewsScreen(
 
                 state.errorMessage != null -> {
                     Centered(Modifier.fillMaxSize()) {
-                        ErrorBlock(state.errorMessage, onRetry = { onAction(ReviewsAction.OnRetry) })
+                        ErrorBlock(state.errorMessage!!, onRetry = { onAction(ReviewsAction.OnRetry) })
                     }
                 }
 

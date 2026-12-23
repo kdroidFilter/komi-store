@@ -497,8 +497,8 @@ private fun DownloadingLabel(
             state.downloadStage == DownloadStage.PAUSED
         ) {
             Spacer(Modifier.height(2.dp))
-            val progressText = if (state.totalBytes != null && state.totalBytes > 0) {
-                "${formatFileSize(state.downloadedBytes)} / ${formatFileSize(state.totalBytes)}"
+            val progressText = if (state.totalBytes != null && state.totalBytes!! > 0) {
+                "${formatFileSize(state.downloadedBytes)} / ${formatFileSize(state.totalBytes!!)}"
             } else {
                 "${progress ?: 0}%"
             }

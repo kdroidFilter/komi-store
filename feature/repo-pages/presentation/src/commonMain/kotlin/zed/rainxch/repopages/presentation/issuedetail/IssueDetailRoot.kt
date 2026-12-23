@@ -128,7 +128,7 @@ private fun IssueDetailScreen(
 
             state.errorMessage != null -> {
                 RepoPagesError(
-                    message = state.errorMessage,
+                    message = state.errorMessage!!,
                     onRetry = { onAction(IssueDetailAction.OnRetryClick) },
                     modifier = content,
                 )
@@ -136,7 +136,7 @@ private fun IssueDetailScreen(
 
             state.detail != null -> {
                 IssueDetailContent(
-                    detail = state.detail,
+                    detail = state.detail!!,
                     isReactingIssue = state.isReactingIssue,
                     reactingCommentIds = state.reactingCommentIds,
                     onReactIssue = {

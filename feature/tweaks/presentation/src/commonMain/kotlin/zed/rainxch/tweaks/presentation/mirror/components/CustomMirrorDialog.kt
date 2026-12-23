@@ -4,7 +4,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.StringResource
+import zed.rainxch.core.presentation.texts.TextKey
+import zed.rainxch.core.presentation.texts.stringResource
 import org.jetbrains.compose.resources.stringResource
 import zed.rainxch.core.presentation.components.buttons.KomiButton
 import zed.rainxch.core.presentation.components.buttons.KomiButtonSize
@@ -22,7 +23,7 @@ import zed.rainxch.githubstore.core.presentation.res.mirror_custom_save
 @Composable
 fun CustomMirrorDialog(
     draft: String,
-    error: StringResource?,
+    error: TextKey?,
     onDraftChange: (String) -> Unit,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,

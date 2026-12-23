@@ -97,7 +97,7 @@ fun TranslationCard(
             if (state.error != null) {
                 Spacer(Modifier.height(10.dp))
                 ErrorRow(
-                    message = state.error,
+                    message = state.error!!,
                     onRetry = { onTranslate(effectiveTargetCode) },
                 )
             }
@@ -109,7 +109,7 @@ fun TranslationCard(
                         stringResource(
                             Res.string.translation_card_detected_source,
                             SupportedLanguages.all.firstOrNull { it.code == state.detectedSourceLanguage }?.displayName
-                                ?: state.detectedSourceLanguage,
+                                ?: state.detectedSourceLanguage!!,
                         ),
                     role = KomiTextRole.Body,
                     color = colors.onSurfaceVariant,

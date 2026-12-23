@@ -9,14 +9,18 @@ import zed.rainxch.core.data.di.corePlatformModule
 import zed.rainxch.core.data.di.databaseModule
 import zed.rainxch.core.data.di.installedAppsModule
 import zed.rainxch.core.data.di.networkModule
+import zed.rainxch.core.presentation.texts.ComposeTextSource
+import zed.rainxch.core.presentation.texts.textSource
 import zed.rainxch.details.data.di.detailsModule
 import zed.rainxch.devprofile.data.di.devProfileModule
 import zed.rainxch.feed.data.di.feedModule
 import zed.rainxch.home.data.di.homeModule
 import zed.rainxch.repopages.data.di.repoPagesModule
 import zed.rainxch.search.data.di.searchModule
+import zed.rainxch.viewmodels.viewModelsModule
 
 fun initKoin(config: KoinAppDeclaration? = null) {
+    textSource = ComposeTextSource
     startKoin {
         config?.invoke(this)
         modules(

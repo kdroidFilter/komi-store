@@ -164,7 +164,7 @@ private fun IssuesScreen(
                 state.isLoading -> RepoPagesLoading()
 
                 state.errorMessage != null -> RepoPagesError(
-                    message = state.errorMessage,
+                    message = state.errorMessage!!,
                     onRetry = {
                         onAction(IssuesAction.OnRetry)
                     },

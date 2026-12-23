@@ -118,7 +118,7 @@ private fun WhatsNewScreen(
                         contentAlignment = Alignment.Center,
                     ) {
                         KomiText(
-                            text = state.errorMessage,
+                            text = state.errorMessage!!,
                             role = KomiTextRole.Body,
                             color = personalityColors.error,
                         )

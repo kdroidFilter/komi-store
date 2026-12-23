@@ -90,6 +90,7 @@ import zed.rainxch.core.presentation.layout.CardGridSpec
 import zed.rainxch.core.presentation.layout.rememberWidthCappedStaggeredCells
 import zed.rainxch.core.presentation.locals.LocalScrollbarEnabled
 import zed.rainxch.core.presentation.personality.utils.PersonalityPreview
+import zed.rainxch.core.presentation.texts.stringResource
 import zed.rainxch.core.presentation.utils.ObserveAsEvents
 import zed.rainxch.core.presentation.utils.arrowKeyScroll
 import zed.rainxch.core.presentation.utils.toIcon
@@ -409,7 +410,7 @@ fun SearchScreen(
                     KomiText(
                         text = stringResource(
                             Res.string.results_found,
-                            state.totalCount,
+                            state.totalCount!!,
                         ),
                         role = KomiTextRole.LabelSmall,
                         color = colors.onSurfaceVariant,
@@ -455,7 +456,7 @@ fun SearchScreen(
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 KomiText(
-                                    text = state.errorMessage,
+                                    text = state.errorMessage!!,
                                     role = KomiTextRole.Body,
                                 )
 

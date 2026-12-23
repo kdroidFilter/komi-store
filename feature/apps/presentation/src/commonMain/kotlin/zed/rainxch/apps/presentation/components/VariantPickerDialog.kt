@@ -105,7 +105,7 @@ fun VariantPickerDialog(
                                 KomiText(
                                     text = stringResource(
                                         Res.string.variant_picker_stale_was,
-                                        state.variantPickerCurrentVariant,
+                                        state.variantPickerCurrentVariant!!,
                                     ),
                                     role = KomiTextRole.Body,
                                     color = colors.onError,
@@ -140,7 +140,7 @@ fun VariantPickerDialog(
                     state.variantPickerError != null -> {
                         KomiText(
                             text = stringResource(
-                                when (state.variantPickerError) {
+                                when (state.variantPickerError!!) {
                                     VariantPickerError.NoAssets -> Res.string.variant_picker_no_assets
                                     VariantPickerError.NoPinnableVariants -> Res.string.variant_picker_no_pinnable
                                     VariantPickerError.LoadFailed -> Res.string.variant_picker_load_failed

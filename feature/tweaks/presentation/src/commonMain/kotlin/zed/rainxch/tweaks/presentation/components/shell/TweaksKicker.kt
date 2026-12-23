@@ -4,26 +4,6 @@ import androidx.compose.runtime.Composable
 import zed.rainxch.core.presentation.locals.LocalPersonality
 import zed.rainxch.core.presentation.personality.model.PersonalityDecor
 
-enum class TweaksDecorSlot {
-    Settings,
-    LookAndFeel,
-    Connectivity,
-    InstallsUpdates,
-    PrivacyData,
-    App,
-    Diagnostics,
-    Personality,
-    Accent,
-    Mirror,
-    MirrorOfficial,
-    MirrorCommunity,
-    Hidden,
-    Skipped,
-    Tokens,
-    SettingsNavTitle,
-    Footer,
-}
-
 @Composable
 fun tweaksKicker(slot: TweaksDecorSlot): String? =
     when (LocalPersonality.current.decor) {

@@ -11,6 +11,7 @@ kotlin {
                 implementation(libs.kotlinx.collections.immutable)
 
                 implementation(projects.core.domain)
+                api(projects.viewmodels)
 
                 implementation(libs.coil3.compose)
                 implementation(libs.coil3.network.ktor)

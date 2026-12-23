@@ -53,13 +53,6 @@ import zed.rainxch.tweaks.presentation.components.sections.connectivitySection
 import zed.rainxch.tweaks.presentation.components.sections.lookAndFeelSection
 import zed.rainxch.tweaks.presentation.components.sections.privacySection
 
-enum class DesktopSection(val slot: TweaksDecorSlot) {
-    LOOK(TweaksDecorSlot.LookAndFeel),
-    CONNECTIVITY(TweaksDecorSlot.Connectivity),
-    PRIVACY(TweaksDecorSlot.PrivacyData),
-    APP(TweaksDecorSlot.App),
-}
-
 @Composable
 private fun DesktopSection.label(): String =
     when (this) {

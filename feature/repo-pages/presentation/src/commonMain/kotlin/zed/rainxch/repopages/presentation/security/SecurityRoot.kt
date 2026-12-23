@@ -86,7 +86,7 @@ private fun SecurityScreen(
 
             state.errorMessage != null -> {
                 RepoPagesError(
-                    message = state.errorMessage,
+                    message = state.errorMessage!!,
                     onRetry = { onAction(SecurityAction.OnRetry) },
                     modifier = contentModifier,
                 )
@@ -94,7 +94,7 @@ private fun SecurityScreen(
 
             state.overview != null -> {
                 SecurityContent(
-                    overview = state.overview,
+                    overview = state.overview!!,
                     modifier = contentModifier,
                 )
             }

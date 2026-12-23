@@ -78,7 +78,7 @@ fun CustomForgesDialog(
                 }
                 if (state.customForgeError != null) {
                     KomiText(
-                        text = state.customForgeError,
+                        text = state.customForgeError!!,
                         role = KomiTextRole.Body,
                         color = colors.error,
                         modifier = Modifier.padding(top = 4.dp),

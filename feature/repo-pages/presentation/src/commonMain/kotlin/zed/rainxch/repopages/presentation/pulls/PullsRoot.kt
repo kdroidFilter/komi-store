@@ -113,7 +113,7 @@ private fun PullsScreen(
                 state.isLoading -> RepoPagesLoading()
 
                 state.errorMessage != null -> RepoPagesError(
-                    message = state.errorMessage,
+                    message = state.errorMessage!!,
                     onRetry = { onAction(PullsAction.OnRetry) },
                 )
 

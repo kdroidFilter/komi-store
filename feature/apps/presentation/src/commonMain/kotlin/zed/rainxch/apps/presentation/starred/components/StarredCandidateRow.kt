@@ -94,7 +94,7 @@ fun StarredCandidateRow(
 
                 if (!candidate.description.isNullOrBlank()) {
                     KomiText(
-                        text = candidate.description,
+                        text = candidate.description!!,
                         role = KomiTextRole.Body,
                         color = colors.onSurfaceVariant,
                         maxLines = 2,

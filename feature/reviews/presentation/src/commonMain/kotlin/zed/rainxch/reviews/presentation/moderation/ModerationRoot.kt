@@ -139,7 +139,7 @@ private fun ModerationScreen(
 
                     state.errorMessage != null -> {
                         Centered(Modifier.fillMaxSize()) {
-                            ErrorBlock(state.errorMessage, onRetry = { onAction(ModerationAction.OnRetry) })
+                            ErrorBlock(state.errorMessage!!, onRetry = { onAction(ModerationAction.OnRetry) })
                         }
                     }
 

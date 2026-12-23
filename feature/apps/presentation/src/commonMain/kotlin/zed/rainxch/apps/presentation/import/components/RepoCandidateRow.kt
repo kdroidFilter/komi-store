@@ -114,7 +114,7 @@ fun RepoCandidateRow(
                                 }
 
                                 else -> {
-                                    suggestion.sourceHost
+                                    suggestion.sourceHost!!
                                 }
                             },
                         role = KomiTextRole.Caption,
@@ -133,7 +133,7 @@ fun RepoCandidateRow(
 
             if (!suggestion.description.isNullOrBlank()) {
                 KomiText(
-                    text = suggestion.description,
+                    text = suggestion.description!!,
                     role = KomiTextRole.Body,
                     color = colors.onSurfaceVariant,
                     maxLines = 2,
@@ -153,7 +153,7 @@ fun RepoCandidateRow(
                     Spacer(Modifier.width(4.dp))
 
                     KomiText(
-                        text = formatCompactCount(suggestion.stars),
+                        text = formatCompactCount(suggestion.stars!!),
                         role = KomiTextRole.Caption,
                         color = colors.onSurfaceVariant,
                     )

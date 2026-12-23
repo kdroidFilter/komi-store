@@ -28,13 +28,15 @@ fun Modifier.animateItem() = classNames(ITEM)
 fun ElementScope<HTMLElement>.AnimateItems() {
     DisposableEffect(Unit) {
         val list = scopeElement
-        var places = list.places()
+        // Null until a frame showed the list: a grid places its cards after they are added, and nothing slides from there
+        var places: Map<HTMLElement, Pair<Int, Int>>? = null
         val changes =
             MutationObserver { _, _ ->
-                val before = places
-                places = list.places()
+                val before = places ?: return@MutationObserver
+                val now = list.places()
+                places = now
                 if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-                    places.forEach { (item, place) -> before[item]?.let { item.slideFrom(it, place) } }
+                    now.forEach { (item, place) -> before[item]?.let { item.slideFrom(it, place) } }
                 }
             }
         // Built with its constructor, it carries nulls the browser refuses
@@ -63,6 +65,6 @@ private fun HTMLElement.slideFrom(
     // Added to a slide not finished yet, which goes on
     asDynamic().animate(
         arrayOf(json("translate" to "${before.first - after.first}px ${before.second - after.second}px"), json("translate" to "0px 0px")),
-        json("duration" to PlacementSpring.milliseconds, "easing" to PlacementSpring.easing.toString(), "composite" to "add"),
+        json("fill" to "backwards", "duration" to PlacementSpring.milliseconds, "easing" to PlacementSpring.easing.toString(), "composite" to "add"),
     )
 }

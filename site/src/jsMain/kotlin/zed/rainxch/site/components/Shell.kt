@@ -1,6 +1,7 @@
 package zed.rainxch.site.components
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -94,12 +95,14 @@ private fun FocusedMain(
 ) {
     var main by remember { mutableStateOf<HTMLElement?>(null) }
     var shownPath by remember { mutableStateOf(path) }
-    LaunchedEffect(path) {
+    // Not a LaunchedEffect: it comes a frame later, and the page would show whole before it enters
+    DisposableEffect(path) {
         if (shownPath != path) {
             main?.asDynamic()?.focus(json("preventScroll" to true))
             main?.enterFrom(Destination.of(shownPath), Destination.of(path))
         }
         shownPath = path
+        onDispose { }
     }
     Main(
         Modifier
@@ -125,7 +128,8 @@ private fun HTMLElement.enterFrom(
     val side = if (from != null && to != null && to < from) -1 else 1
     asDynamic().animate(
         arrayOf(json("opacity" to 0, "translate" to "calc(100% / 6 * $side)"), json()),
-        json("duration" to 300, "easing" to "cubic-bezier(0.4, 0, 0.2, 1)"),
+        // While the page is long to draw, the animation waits for its time: it must hide the page already
+        json("fill" to "backwards", "duration" to 300, "easing" to "cubic-bezier(0.4, 0, 0.2, 1)"),
     )
 }
 

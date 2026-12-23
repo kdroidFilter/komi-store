@@ -281,7 +281,10 @@ fun KomiTextField(
                         if (supporting != null) attr("aria-describedby", "$id-help")
                         ref {
                             input = it as HTMLElement
-                            if (autoFocus) it.asDynamic().focus(json("preventScroll" to true))
+                            if (autoFocus) {
+                                it.asDynamic().focus(json("preventScroll" to true))
+                                it.asDynamic().setSelectionRange(value.length, value.length)
+                            }
                             onDispose { input = null }
                         }
                     }

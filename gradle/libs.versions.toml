@@ -50,6 +50,8 @@ moko = "0.20.1"
 buildkonfig = "0.23.0"
 markdownRenderer = "0.46.0"
 coil3 = "3.6.3"
+kobweb = "0.25.1"
+compose-html = "1.11.1"
 highlights = "1.1.0"
 materialKolor = "5.0.1"
 shizuku = "13.1.5"
@@ -209,7 +211,13 @@ detekt-gradlePlugin = { group = "io.gitlab.arturbosch.detekt", name = "detekt-gr
 stability-analyzer-gradlePlugin = { group = "com.github.skydoves", name = "compose-stability-gradle", version.ref = "stability-analyzer" }
 konsist = { group = "com.lemonappdev", name = "konsist", version.ref = "konsist" }
 
+kobweb-core = { module = "com.varabyte.kobweb:kobweb-core", version.ref = "kobweb" }
+kobweb-silk-foundation = { module = "com.varabyte.kobweb:silk-foundation", version.ref = "kobweb" }
+compose-html-core = { module = "org.jetbrains.compose.html:html-core", version.ref = "compose-html" }
+compose-runtime-saveable = { module = "org.jetbrains.compose.runtime:runtime-saveable", version.ref = "compose-multiplatform" }
+
 [plugins]
+kobweb-application = { id = "com.varabyte.kobweb.application", version.ref = "kobweb" }
 
 convention-android-application-compose = { id = "zed.rainxch.convention.android.application.compose", version = "unspecified" }
 convention-android-library = { id = "zed.rainxch.convention.android.library", version = "unspecified" }

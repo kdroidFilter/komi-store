@@ -37,28 +37,4 @@ fun DiscoveryPlatform.toIcon(): ImageVector? =
 
 @Composable
 fun DiscoveryPlatform.toLabel(): String =
-    when (this) {
-        DiscoveryPlatform.All -> {
-            stringResource(Res.string.category_all)
-        }
-
-        DiscoveryPlatform.Android -> {
-            "Android"
-        }
-
-        DiscoveryPlatform.Macos -> {
-            "macOS"
-        }
-
-        DiscoveryPlatform.Windows -> {
-            "Windows"
-        }
-
-        DiscoveryPlatform.Linux -> {
-            "Linux"
-        }
-
-        DiscoveryPlatform.Ios -> {
-            "iOS"
-        }
-    }
+    if (this == DiscoveryPlatform.All) stringResource(Res.string.category_all) else label

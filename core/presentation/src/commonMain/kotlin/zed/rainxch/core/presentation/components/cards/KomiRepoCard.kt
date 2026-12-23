@@ -65,10 +65,10 @@ import zed.rainxch.core.presentation.personality.mangaPersonality
 import zed.rainxch.core.presentation.personality.model.PersonalityColors
 import zed.rainxch.core.presentation.personality.utils.PersonalityPreview
 import zed.rainxch.core.presentation.spacing.Spacing
+import zed.rainxch.core.presentation.utils.compactCount
 import zed.rainxch.core.presentation.utils.formatReleasedAgo
 import zed.rainxch.core.presentation.utils.toIcon
 import zed.rainxch.core.presentation.utils.toLabel
-import kotlin.math.roundToInt
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -258,13 +258,13 @@ fun KomiRepoCard(
                 ) {
                     Stat(
                         icon = Icons.Filled.Star,
-                        value = fmtCompact(stars),
+                        value = compactCount(stars),
                         colors = colors,
                         hero = true,
                     )
                     Stat(
                         icon = Icons.Outlined.Download,
-                        value = fmtCompact(downloads),
+                        value = compactCount(downloads),
                         colors = colors,
                     )
                     if (!compact) {
@@ -426,7 +426,7 @@ private fun CardBadge(
 
                 KomiRepoCardFeed.Trending -> {
                     if (dailyStars > 0) {
-                        BurstBadge(text = "+${fmtCompact(dailyStars)}", colors = colors)
+                        BurstBadge(text = "+${compactCount(dailyStars)}", colors = colors)
                     }
                 }
 
@@ -549,7 +549,7 @@ private fun ClassicBadge(
     val text =
         when (feed) {
             KomiRepoCardFeed.Popular -> "No. $rank"
-            KomiRepoCardFeed.Trending -> "+${fmtCompact(dailyStars)}"
+            KomiRepoCardFeed.Trending -> "+${compactCount(dailyStars)}"
             KomiRepoCardFeed.Release -> "New"
             KomiRepoCardFeed.Plain -> ""
         }
@@ -610,28 +610,6 @@ private fun MonogramText(
 @Composable
 private fun Diamond(color: Color) {
     Box(modifier = Modifier.size(4.dp).rotate(45f).background(color))
-}
-
-private fun fmtCompact(n: Int): String =
-    when {
-        n >= 1_000_000 -> shorten(n / 1_000_000.0, n >= 10_000_000) + "M"
-        n >= 1_000 -> shorten(n / 1_000.0, n >= 10_000) + "k"
-        else -> n.toString()
-    }
-
-private fun shorten(
-    value: Double,
-    zeroDecimals: Boolean,
-): String {
-    if (zeroDecimals) return value.roundToInt().toString()
-    val rounded = (value * 10).roundToInt() / 10.0
-    return if (rounded == rounded.toLong().toDouble()) {
-        rounded
-            .toLong()
-            .toString()
-    } else {
-        rounded.toString()
-    }
 }
 
 @Composable

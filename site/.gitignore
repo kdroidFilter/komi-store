@@ -1,0 +1,3 @@
+.kobweb/*
+!.kobweb/conf.yaml
+build/

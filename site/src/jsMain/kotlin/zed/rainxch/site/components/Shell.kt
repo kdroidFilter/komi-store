@@ -1,0 +1,162 @@
+package zed.rainxch.site.components
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.varabyte.kobweb.compose.css.PointerEvents
+import com.varabyte.kobweb.compose.dom.ref
+import com.varabyte.kobweb.compose.ui.Modifier
+import com.varabyte.kobweb.compose.ui.graphics.Colors
+import com.varabyte.kobweb.compose.ui.modifiers.*
+import com.varabyte.kobweb.compose.ui.thenIf
+import com.varabyte.kobweb.compose.ui.toAttrs
+import com.varabyte.kobweb.core.PageContext
+import com.varabyte.kobweb.core.layout.Layout
+import com.varabyte.kobweb.navigation.BasePath
+import com.varabyte.kobweb.navigation.remove
+import com.varabyte.kobweb.silk.style.CssStyle
+import com.varabyte.kobweb.silk.style.base
+import com.varabyte.kobweb.silk.style.selectors.focus
+import com.varabyte.kobweb.silk.style.toModifier
+import kotlin.js.json
+import kotlinx.browser.document
+import org.jetbrains.compose.web.attributes.rows
+import org.jetbrains.compose.web.css.*
+import org.jetbrains.compose.web.dom.Div
+import org.jetbrains.compose.web.dom.Main
+import org.w3c.dom.HTMLElement
+import zed.rainxch.profile.presentation.announcements.AnnouncementsViewModel
+import zed.rainxch.site.navigation.Destination
+import zed.rainxch.site.navigation.LocalAppStoreOwner
+import zed.rainxch.site.navigation.PageEntryScope
+import zed.rainxch.site.navigation.siteViewModel
+import zed.rainxch.site.theme.WindowSize
+import zed.rainxch.site.theme.desktop
+import zed.rainxch.site.theme.isManga
+
+val ShellStyle =
+    CssStyle {
+        base { Modifier.minHeight(100.vh) }
+        desktop { Modifier.display(DisplayStyle.Flex) }
+    }
+
+val PageAreaStyle =
+    CssStyle {
+        base { Modifier.position(Position.Relative).minWidth(0.px).flexGrow(1).minHeight(100.vh) }
+        cssRule(CSSMediaQuery.Raw(WindowSize.PHONE), ".tab") { Modifier.padding(bottom = BottomBarHeight) }
+        cssRule(CSSMediaQuery.Raw(WindowSize.PHONE), ":is([data-personality=classic] *).tab") { Modifier.padding(bottom = 80.px) }
+    }
+
+val BottomBarHeight = 66.px
+
+/** The navigation of every page, and what lasts from one page to the next. */
+@Layout
+@Composable
+fun PageLayout(
+    ctx: PageContext,
+    content: @Composable () -> Unit,
+) {
+    val path = BasePath.remove(ctx.route.path)
+    val section = Destination.of(path)
+    val announcements = siteViewModel<AnnouncementsViewModel>(LocalAppStoreOwner.current)
+    val unread by announcements.unreadCount.collectAsState()
+
+    remember { installRipples() }
+    InkFilters()
+    Div(ShellStyle.toModifier().toAttrs()) {
+        Sidebar(path, unread)
+        Div(PageAreaStyle.toModifier().thenIf(section != null) { Modifier.classNames("tab") }.toAttrs()) {
+            FocusedMain(path) { PageEntryScope(content) }
+        }
+        if (section != null) {
+            if (isManga()) BottomBar(section, unread) else TabCard(section, unread)
+        }
+    }
+    ToastHost(aboveBar = section != null)
+}
+
+/** The content of the page: it takes the focus when the page changes, since the link that was pressed is gone. */
+@Composable
+private fun FocusedMain(
+    path: String,
+    content: @Composable () -> Unit,
+) {
+    var main by remember { mutableStateOf<HTMLElement?>(null) }
+    var shownPath by remember { mutableStateOf(path) }
+    LaunchedEffect(path) {
+        if (shownPath != path) main?.asDynamic()?.focus(json("preventScroll" to true))
+        shownPath = path
+    }
+    Main(
+        Modifier
+            .tabIndex(-1)
+            .outline(0.px, LineStyle.None, Colors.Transparent)
+            .toAttrs {
+                ref {
+                    main = it
+                    onDispose { }
+                }
+            },
+    ) { content() }
+}
+
+/** The filters that ink the avatars of the Manga look: `inkAvatarFilter`, by day and by night. */
+@Composable
+private fun InkFilters() {
+    Div(
+        Modifier.ariaHidden().position(Position.Absolute).size(0.px).toAttrs {
+            ref { element ->
+                element.innerHTML = "<svg width='0' height='0'>${inkFilter("ink-day", 1.15, 1.02)}${inkFilter("ink-night", 1.05, 0.95)}</svg>"
+                onDispose { }
+            }
+        },
+    )
+}
+
+private fun inkFilter(
+    id: String,
+    contrast: Double,
+    brightness: Double,
+): String {
+    val saturation = 0.15
+    val luma = listOf(0.299, 0.587, 0.114)
+    val rows =
+        (0..2).joinToString(" ") { row ->
+            val factors = luma.mapIndexed { i, share -> contrast * brightness * (share * (1 - saturation) + if (i == row) saturation else 0.0) }
+            (factors + 0.0 + (0.5 - 0.5 * contrast)).joinToString(" ")
+        }
+    return "<filter id='$id' color-interpolation-filters='sRGB'><feColorMatrix values='$rows 0 0 0 1 0'/></filter>"
+}
+
+/** A screen of the app, `KomiScaffold`: its bar, and its content over the squared paper. */
+@Composable
+fun Screen(
+    title: String,
+    topBar: @Composable () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    LaunchedEffect(title) { document.title = title }
+    Paper()
+    topBar()
+    content()
+}
+
+val PaperStyle =
+    CssStyle.base {
+        // Stays in place while the screen scrolls over it, and takes no room
+        Modifier
+            .position(Position.Sticky)
+            .top(0.px)
+            .height(100.vh)
+            .margin(bottom = (-100).vh)
+            .pointerEvents(PointerEvents.None)
+    }
+
+@Composable
+fun Paper() {
+    Div(PaperStyle.toModifier().then(GridPaperStyle.toModifier()).ariaHidden().toAttrs())
+}

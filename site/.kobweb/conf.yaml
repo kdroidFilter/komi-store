@@ -1,0 +1,13 @@
+site:
+  title: "Komi Store"
+
+server:
+  files:
+    dev:
+      contentRoot: "build/processedResources/js/main/public"
+      script: "build/kotlin-webpack/js/developmentExecutable/komi.js"
+    prod:
+      script: "build/kotlin-webpack/js/productionExecutable/komi.js"
+      siteRoot: ".kobweb/site"
+
+  port: 8503

@@ -79,8 +79,6 @@ fun rememberListDetail(): ListDetailState {
     return remember(ctx) { ListDetailState(ctx) }
 }
 
-/** The list's width until the visitor drags the handle. */
-
 val ListPaneStyle =
     CssStyle {
         base { Modifier.position(Position.Relative).minWidth(0.px).minHeight(100.vh) }

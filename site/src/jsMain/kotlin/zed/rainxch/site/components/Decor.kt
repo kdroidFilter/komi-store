@@ -141,10 +141,13 @@ val GridPaperStyle =
 /** `speedLineWash`: 56 rays from the top corner of a bar. */
 val SpeedLinesStyle =
     CssStyle {
+        // Behind the content, over the background
+        base { Modifier.styleModifier { property("isolation", "isolate") } }
         manga("::before") {
             Modifier
                 .content("")
                 .position(Position.Absolute)
+                .zIndex(-1)
                 .top((-126).px)
                 .right((-84).px)
                 .size(260.px)

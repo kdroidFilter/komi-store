@@ -51,7 +51,6 @@ import zed.rainxch.search.presentation.utils.isEntirelyGithubUrls
 import zed.rainxch.search.presentation.utils.label as name
 import zed.rainxch.search.presentation.utils.parseGithubUrls
 import zed.rainxch.site.components.ActionLink
-import zed.rainxch.site.components.BackButton
 import zed.rainxch.site.components.ButtonSize
 import zed.rainxch.site.components.ButtonVariant
 import zed.rainxch.site.components.CardActions
@@ -82,6 +81,7 @@ import zed.rainxch.site.components.ariaPressed
 import zed.rainxch.site.components.icon
 import zed.rainxch.site.components.innerPadding
 import zed.rainxch.site.components.pressable
+import zed.rainxch.site.components.rememberBack
 import zed.rainxch.site.components.rememberListDetail
 import zed.rainxch.site.components.surface
 import zed.rainxch.site.navigation.SiteRoutes
@@ -175,7 +175,12 @@ private fun SearchBar(
     val active = state.activeFilterCount
     KomiSearchBar(
         // The sidebar of a computer holds Search; on a phone it is over a tab
-        leading = if (WindowSize.isDesktop()) null else ({ BackButton(SiteRoutes.EXPLORE) }),
+        leading =
+            if (WindowSize.isDesktop()) {
+                null
+            } else {
+                { KomiIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Texts.navigate_back), rememberBack(SiteRoutes.EXPLORE)) }
+            },
         actions = {
             Div(Modifier.position(Position.Relative).toAttrs()) {
                 KomiIconButton(

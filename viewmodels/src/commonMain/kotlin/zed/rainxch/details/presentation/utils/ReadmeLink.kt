@@ -16,10 +16,10 @@ sealed interface ReadmeLink {
     ) : ReadmeLink
 }
 
-private val README = Regex("""(?i)README\.md(?:[#?].*)?$""")
-private val TRANSLATED_README = Regex("""(?i)README[-._]([a-z]{2}(?:-[a-z]{2})?)\.md(?:[#?].*)?$""")
+private val README = Regex("""README\.md(?:[#?].*)?$""", RegexOption.IGNORE_CASE)
+private val TRANSLATED_README = Regex("""README[-._]([a-z]{2}(?:-[a-z]{2})?)\.md(?:[#?].*)?$""", RegexOption.IGNORE_CASE)
 private val DOCUMENT =
-    Regex("""(?i)^https://(?:raw\.githubusercontent\.com|github\.com)/[^/]+/[^/]+/(?:blob/)?[^/]+/.+\.md(?:[#?].*)?$""")
+    Regex("""^https://(?:raw\.githubusercontent\.com|github\.com)/[^/]+/[^/]+/(?:blob/)?[^/]+/.+\.md(?:[#?].*)?$""", RegexOption.IGNORE_CASE)
 
 /** All that [uri] can be, the best first: a screen takes the first one it can open. */
 fun readmeLinks(uri: String): List<ReadmeLink> =

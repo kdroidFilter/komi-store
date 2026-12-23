@@ -96,7 +96,7 @@ fun initSiteStyles(ctx: InitSilkContext) {
 
 private fun TypeStyle.toModifier(upper: Boolean) =
     Modifier.styleModifier {
-        property("font", "$weight ${size}px/${lineHeight}px var(--font-$family)")
+        property("font", "$weight ${size}px/${drawnLineHeight}px var(--font-$family)")
         property("letter-spacing", "${spacing}em")
         property("font-feature-settings", features)
         property("text-transform", if (upper) "uppercase" else "none")

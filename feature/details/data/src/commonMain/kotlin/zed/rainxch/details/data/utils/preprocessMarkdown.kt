@@ -291,7 +291,7 @@ fun preprocessMarkdown(
 
     processed =
         processed.replace(
-            Regex("""(?<!\!)\[([^\]]*)\]\(([^)]+)\)"""),
+            Regex("""(?<!!)\[([^\]]*)\]\(([^)]+)\)"""),
         ) { match ->
             val text = match.groupValues[1]
             val originalPath = match.groupValues[2].trim()
@@ -600,7 +600,7 @@ private fun encodeDetailsSummary(text: String): String {
 
 private fun joinAdjacentImageLines(content: String): String {
     val imageOnlyLine =
-        Regex("""^\s*(?:!\[[^\]]*]\([^)]+\)\s*){1,}\s*$""")
+        Regex("""^\s*(?:!\[[^\]]*\]\([^)]+\)\s*){1,}\s*$""")
     val lines = content.split('\n')
     val out = StringBuilder()
     var i = 0

@@ -30,19 +30,19 @@ private fun isPureImageLinkLine(line: String): Boolean {
 
     stripped =
         stripped.replace(
-            Regex("""\[!\[[^\]]*]\([^)]+\)]\([^)]+\)"""),
+            Regex("""\[!\[[^\]]*\]\([^)]+\)\]\([^)]+\)"""),
             "",
         )
 
     stripped =
         stripped.replace(
-            Regex("""!\[[^\]]*]\([^)]+\)"""),
+            Regex("""!\[[^\]]*\]\([^)]+\)"""),
             "",
         )
 
     stripped =
         stripped.replace(
-            Regex("""\[\s*]\([^)]+\)"""),
+            Regex("""\[\s*\]\([^)]+\)"""),
             "",
         )
 

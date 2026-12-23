@@ -58,7 +58,7 @@ fun SeededTheme(
 
 val SeededStyle =
     CssStyle.base {
-        Modifier.minHeight(100.percent).backgroundColor(Palette.Background.value()).color(Palette.OnBackground.value())
+        Modifier.minHeight(100.vh).backgroundColor(Palette.Background.value()).color(Palette.OnBackground.value())
     }
 
 private suspend fun seedOf(url: String): Int? {

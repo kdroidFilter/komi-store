@@ -16,9 +16,9 @@ import com.varabyte.kobweb.compose.css.OverflowWrap
 import com.varabyte.kobweb.compose.css.TextAlign
 import com.varabyte.kobweb.compose.css.TextDecorationLine
 import com.varabyte.kobweb.compose.css.TextOverflow
+import com.varabyte.kobweb.compose.css.TextTransform
 import com.varabyte.kobweb.compose.css.VerticalAlign
 import com.varabyte.kobweb.compose.css.WhiteSpace
-import com.varabyte.kobweb.compose.css.autoLength
 import com.varabyte.kobweb.compose.css.functions.max
 import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.modifiers.*
@@ -86,6 +86,7 @@ import zed.rainxch.site.theme.Material
 import zed.rainxch.site.theme.Palette
 import zed.rainxch.site.theme.TextRole
 import zed.rainxch.site.theme.classic
+import zed.rainxch.site.theme.manga
 
 /** What the parts of a document share: its text, its reference links, and what the page does with a link. */
 private class Document(
@@ -162,7 +163,7 @@ private fun Block(
             // The page has its own title: the ones of the document come under it
             val level = (headingRoles.keys.indexOf(node.type).let { if (it < 4) it / 2 + 1 else it - 1 } + 1).coerceAtMost(6)
             val text = node.children.find { it.type == MarkdownTokenTypes.ATX_CONTENT || it.type == MarkdownTokenTypes.SETEXT_CONTENT }
-            TagElement<HTMLElement>("h$level", modifier.classNames(headingRole.cssClass).toAttrs()) {
+            TagElement<HTMLElement>("h$level", modifier.id(anchorOf(node.getTextInNode(document.content).toString())).classNames(headingRole.cssClass).toAttrs()) {
                 text?.let { Inline(document, it.children.dropWhile { child -> child.type == MarkdownTokenTypes.WHITE_SPACE }) }
             }
         }
@@ -491,6 +492,14 @@ private fun List<ASTNode>.inner(mark: IElementType) = dropWhile { it.type == mar
 /** Without the brackets. */
 private fun List<ASTNode>.inside() = drop(1).dropLast(1)
 
+/** The name GitHub gives to a heading: the tables of contents of the readmes point at it. */
+private fun anchorOf(heading: String): String =
+    heading
+        .trim('#', ' ', '=', '-', '\n')
+        .lowercase()
+        .filter { it.isLetterOrDigit() || it in " -_" }
+        .replace(' ', '-')
+
 private val safeAddress = Regex("^(https?|mailto):", RegexOption.IGNORE_CASE)
 
 @Composable
@@ -499,6 +508,10 @@ private fun MarkdownLink(
     address: String,
     content: @Composable () -> Unit,
 ) {
+    if (address.startsWith("#")) {
+        A(address) { content() }
+        return
+    }
     if (!safeAddress.containsMatchIn(address)) {
         content()
         return
@@ -533,6 +546,8 @@ private fun Picture(
         attr("loading", "lazy")
         attr("decoding", "async")
         if (isBlock) classes("block")
+        // The app draws a vector picture at the width of its column
+        if (isBlock && address.substringBefore('?').endsWith(".svg", ignoreCase = true)) classes("vector")
         addEventListener("load") { event -> isBlock = (event.target as HTMLImageElement).naturalHeight > 36 }
         addEventListener("error") { event -> (event.target as HTMLElement).style.display = "none" }
     }
@@ -555,6 +570,15 @@ val MarkdownStyle =
     CssStyle {
         base { Modifier.minWidth(0.px).overflowWrap(OverflowWrap.Anywhere) }
         cssRule(" :is(h2, h3, h4, h5, h6, p, blockquote, pre, ul, ol)") { Modifier.margin(0.px) }
+        cssRule(" :is(h2, h3, h4, h5, h6)") { Modifier.scrollMargin(top = 80.px) }
+        // Material never uppercases, and the font of the Manga titles is drawn for capitals
+        manga(" :is(h2, h3)") {
+            Modifier
+                .fontFamily("var(--font-body)")
+                .fontWeight(FontWeight.Bold)
+                .letterSpacing(0.px)
+                .textTransform(TextTransform.None)
+        }
         cssRule(" p") { Modifier.color(Color.currentColor) }
         cssRule(" :is(em)") { Modifier.fontStyle(FontStyle.Italic) }
         cssRule(" :is(strong)") { Modifier.fontWeight(FontWeight.Bold) }
@@ -607,7 +631,8 @@ val MarkdownStyle =
         }
         cssRule(" th") { Modifier.fontWeight(FontWeight.Bold) }
         cssRule(" img") { Modifier.maxWidth(100.percent).verticalAlign(VerticalAlign.Middle) }
-        cssRule(" img.block") { Modifier.display(DisplayStyle.Block).margin(topBottom = 0.px, leftRight = autoLength) }
+        cssRule(" img.block") { Modifier.display(DisplayStyle.Block) }
+        cssRule(" img.vector") { Modifier.width(100.percent) }
         cssRule(" .alert") { Modifier.padding(topBottom = 10.px, leftRight = 14.px) }
         classic(" .alert") { Modifier.borderRadius(16.px) }
         cssRule(" .alert-title") { Modifier.display(DisplayStyle.Flex).alignItems(AlignItems.Center).gap(8.px) }

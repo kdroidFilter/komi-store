@@ -110,7 +110,8 @@ val InkPressStyle =
             Modifier.styleModifier { property("translate", "calc(-1 * ${InkLift.value()}) calc(-1 * ${InkLift.value()})") }
                 .hardShadow("calc(${InkShadow.value()} + 3px)")
         }
-        cssRule(":is([data-personality=manga] *):not(:disabled):active") {
+        // A button of the card is pressed alone
+        cssRule(":is([data-personality=manga] *):not(:disabled):active:not(:has(button:active))") {
             val pressed = "calc(${InkShadow.value()} - ${InkInset.value()})"
             Modifier.styleModifier { property("translate", "$pressed $pressed") }.hardShadow("0px")
         }

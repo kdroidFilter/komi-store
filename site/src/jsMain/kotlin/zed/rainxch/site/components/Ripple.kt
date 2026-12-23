@@ -37,7 +37,7 @@ val RippleStyle =
                 .opacity(0)
                 .transition(Transition.of("opacity", 15.ms))
         }
-        cssRule(CSSMediaQuery.Raw("(hover: hover)"), ":is([data-personality=classic] *):not(:disabled):hover::after") { Modifier.opacity(0.08) }
+        cssRule(CSSMediaQuery.Raw("(hover: hover)"), ":is([data-personality=classic] *):not(:disabled):not(:has(button:hover)):hover::after") { Modifier.opacity(0.08) }
         classic(":focus-visible::after") { Modifier.opacity(0.1) }
     }
 

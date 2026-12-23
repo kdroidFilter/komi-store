@@ -23,7 +23,8 @@ kobweb {
     app {
         export {
             // Repositories, developers… are not known in advance: a static host answers their addresses with this page
-            addExtraRoute("/repo/owner/name", exportPath = "404.html")
+            // Not a repository's: in a window with panes it goes to the list's address, and leaves an empty page here
+            addExtraRoute("/developer/login", exportPath = "404.html")
         }
         index {
             lang.set("en")

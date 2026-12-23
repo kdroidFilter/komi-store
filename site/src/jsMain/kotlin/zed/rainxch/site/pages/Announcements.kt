@@ -285,7 +285,7 @@ private fun MuteSheet(
                     if (!category.isMutable) {
                         KomiIcon(Icons.Filled.Lock, Modifier.color(Palette.OnSurfaceVariant.value()), 16.px, stringResource(Texts.announcements_mute_locked))
                     }
-                    KomiSwitch(shown, { onAction(AnnouncementsAction.OnToggleMute(category, muted = !it)) }, label, enabled = category.isMutable)
+                    KomiSwitch(shown, { onAction(AnnouncementsAction.OnToggleMute(category, muted = !it)) }, label, Modifier.margin(0.px), enabled = category.isMutable)
                 }
             }
         }

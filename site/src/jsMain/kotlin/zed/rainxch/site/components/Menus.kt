@@ -21,6 +21,7 @@ import kotlinx.browser.window
 import org.jetbrains.compose.web.css.*
 import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.Label
+import org.jetbrains.compose.web.dom.Span
 import org.w3c.dom.HTMLElement
 import zed.rainxch.core.domain.isDesktop
 import zed.rainxch.core.presentation.utils.label
@@ -66,9 +67,9 @@ val MenuItemStyle =
         manga(":not(:disabled):is(:hover, :active)") { Modifier.backgroundColor(Palette.OnSurface.value().faded(6)) }
         classic {
             Modifier
-                .minHeight(44.px)
+                .minHeight(48.px)
                 .gap(12.px)
-                .padding(topBottom = 8.px, leftRight = 16.px)
+                .padding(topBottom = 8.px, leftRight = 12.px)
                 .borderRadius(4.px)
         }
         classic(".selected") {
@@ -83,11 +84,13 @@ fun MenuList(
     close: () -> Unit,
 ) {
     val manga = isManga()
+    // Without its check, an option to pick keeps the room of one
+    val pickOne = !manga && entries.any { it is MenuItem && it.selected }
     Div(Modifier.role("menu").toAttrs()) {
         entries.forEach { entry ->
             when (entry) {
                 MenuDivider -> Divider(margin = if (manga) 0 else 4)
-                is MenuItem -> MenuRow(entry, manga, close)
+                is MenuItem -> MenuRow(entry, manga, pickOne, close)
             }
         }
     }
@@ -97,6 +100,7 @@ fun MenuList(
 private fun MenuRow(
     item: MenuItem,
     manga: Boolean,
+    pickOne: Boolean,
     close: () -> Unit,
 ) {
     val iconSize = (if (manga) 17 else 24).px
@@ -113,8 +117,11 @@ private fun MenuRow(
             .thenIf(item.selected) { Modifier.classNames("selected") },
         item.enabled,
     ) {
-        val check = item.selected && !manga
-        if (check) KomiIcon(Icons.Rounded.Check, size = iconSize) else item.icon?.let { KomiIcon(it, size = iconSize) }
+        when {
+            item.selected && !manga -> KomiIcon(Icons.Rounded.Check, size = iconSize)
+            item.icon != null -> KomiIcon(item.icon, size = iconSize)
+            pickOne -> Span(Modifier.size(iconSize).toAttrs())
+        }
         Div(Modifier.flex(1, 1, 0.px).minWidth(0.px).display(DisplayStyle.Grid).toAttrs()) {
             KomiText(item.label, role = TextRole.Label, maxLines = 1, ellipsis = true)
             item.subtitle?.let { KomiText(it, role = TextRole.Caption, color = Palette.OnSurfaceVariant.value(), maxLines = 2) }
@@ -138,7 +145,9 @@ val DropdownStyle =
                 .backgroundColor(Palette.Surface.value())
                 .overflow { y(Overflow.Auto) }
         }
-        manga { Modifier.border(3.px, LineStyle.Solid, Palette.Outline.value()) }
+        // The app draws the frame over the menu's own room
+        manga { Modifier.padding(topBottom = 5.px).border(3.px, LineStyle.Solid, Palette.Outline.value()) }
+        manga(" [role=menuitem]") { Modifier.padding(leftRight = 11.px) }
         classic {
             Modifier.padding(4.px).borderRadius(16.px).styleModifier { property("box-shadow", "0 2px 6px 2px #00000026, 0 1px 2px #0000004d") }
         }

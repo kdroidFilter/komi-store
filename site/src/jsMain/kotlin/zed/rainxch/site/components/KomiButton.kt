@@ -23,6 +23,7 @@ import zed.rainxch.site.theme.Spring
 import zed.rainxch.site.theme.TextRole
 import zed.rainxch.site.theme.classic
 import zed.rainxch.site.theme.faded
+import zed.rainxch.site.theme.isManga
 import zed.rainxch.site.theme.manga
 import zed.rainxch.site.theme.on
 
@@ -90,7 +91,7 @@ internal fun buttonColors(
         .toModifier()
         .classNames(variant.name.lowercase())
         .then(RippleStyle.toModifier())
-        .thenIf(variant != ButtonVariant.Text) { Modifier.setVariable(BorderWidth, stroke(border)) }
+        .thenIf(isManga() && variant != ButtonVariant.Text) { Modifier.setVariable(BorderWidth, stroke(border)) }
         .thenIf(stamped) { InkPressStyle.toModifier().ink(shadow.px) }
 }
 

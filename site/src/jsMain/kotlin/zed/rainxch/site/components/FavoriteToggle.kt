@@ -49,6 +49,7 @@ fun FavoriteToggle(
                 .toModifier()
                 .thenIf(soft) { Modifier.classNames("soft") }
                 .then(RippleStyle.toModifier())
+                .then(HoverVeilStyle.toModifier())
                 .ariaLabel(label)
                 .ariaPressed(favorite),
         ) { KomiIcon(if (favorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, size = 18.px) }

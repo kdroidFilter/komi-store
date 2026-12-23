@@ -44,7 +44,6 @@ import zed.rainxch.site.theme.Spring
 import zed.rainxch.site.theme.TextRole
 import zed.rainxch.site.theme.WindowSize
 import zed.rainxch.site.theme.classic
-import zed.rainxch.site.theme.faded
 import zed.rainxch.site.theme.isManga
 import zed.rainxch.site.theme.manga
 
@@ -102,6 +101,10 @@ val ModalStyle =
                 .animation(DialogInKeyframes.toAnimation(MangaSpatial.duration, MangaSpatial.animationEasing))
         }
         cssRule(".center.leaving") { Modifier.animation(ScrimOutKeyframes.toAnimation(LEAVE_MS.ms, fillMode = AnimationFillMode.Forwards)) }
+        // Material's own scrims
+        manga(".center::backdrop") { Modifier.backgroundColor(rgba(0, 0, 0, 0.6)) }
+        classic(".center::backdrop") { Modifier.backgroundColor(rgba(0, 0, 0, 0.6)) }
+        classic(".bottom::backdrop") { Modifier.backgroundColor(rgba(0, 0, 0, 0.32)) }
         classic(".bottom") { Modifier.animation(SheetInKeyframes.toAnimation(ClassicSpatial.duration, ClassicSpatial.animationEasing)) }
     }
 
@@ -220,7 +223,7 @@ val SheetHandleStyle =
     CssStyle {
         base { Modifier.flexShrink(0).alignSelf(AlignSelf.Center) }
         manga { Modifier.size(46.px, 5.px).margin(bottom = 12.px).backgroundColor(Palette.Outline.value()) }
-        classic { Modifier.size(32.px, 4.px).margin(topBottom = 22.px).borderRadius(2.px).backgroundColor(Palette.OnSurfaceVariant.value().faded(40)) }
+        classic { Modifier.size(32.px, 4.px).margin(topBottom = 22.px).borderRadius(2.px).backgroundColor(Palette.OnSurfaceVariant.value()) }
     }
 
 /** `KomiSheet`: from the bottom of a phone, in the middle of a wider window. */
@@ -260,7 +263,7 @@ fun KomiSheet(
                 Icons.Filled.Close,
                 "Close",
                 close,
-                Modifier.position(Position.Absolute).top(8.px).right(8.px),
+                Modifier.position(Position.Absolute).top(8.px).right(8.px).backgroundColor(Palette.Surface.value()),
                 variant = ButtonVariant.Tonal,
                 size = IconButtonSize.Sm,
             )

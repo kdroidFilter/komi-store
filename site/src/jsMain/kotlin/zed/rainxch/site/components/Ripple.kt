@@ -18,6 +18,7 @@ import org.w3c.dom.HTMLElement
 import org.w3c.dom.events.Event
 import org.w3c.dom.pointerevents.PointerEvent
 import zed.rainxch.site.theme.classic
+import zed.rainxch.site.theme.manga
 
 /** Material's ripple, in the Classic look only: a veil when hovered or focused, a wave from where it is pressed. */
 @CssLayer("component-styles")
@@ -38,6 +39,17 @@ val RippleStyle =
         }
         cssRule(CSSMediaQuery.Raw("(hover: hover)"), ":is([data-personality=classic] *):not(:disabled):hover::after") { Modifier.opacity(0.08) }
         classic(":focus-visible::after") { Modifier.opacity(0.1) }
+    }
+
+/** The same veil in the Manga look, for the few of its elements that keep Material's. With [RippleStyle]. */
+@CssLayer("component-styles")
+val HoverVeilStyle =
+    CssStyle {
+        manga { Modifier.position(Position.Relative) }
+        manga("::after") {
+            Modifier.content("").cover().pointerEvents(PointerEvents.None).backgroundColor(Color.currentColor).opacity(0)
+        }
+        cssRule(CSSMediaQuery.Raw("(hover: hover)"), ":is([data-personality=manga] *):not(:disabled):hover::after") { Modifier.opacity(0.08) }
     }
 
 private const val WAVE_ALPHA = 0.1

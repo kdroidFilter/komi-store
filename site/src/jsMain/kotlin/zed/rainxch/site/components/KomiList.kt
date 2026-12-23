@@ -2,6 +2,7 @@ package zed.rainxch.site.components
 
 import androidx.compose.runtime.Composable
 import com.varabyte.kobweb.compose.css.AlignItems
+import com.varabyte.kobweb.compose.css.ListStyleType
 import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.modifiers.*
 import com.varabyte.kobweb.compose.ui.toAttrs
@@ -20,6 +21,7 @@ import zed.rainxch.site.theme.manga
 @CssLayer("component-styles")
 val ListContainerStyle =
     CssStyle {
+        base { Modifier.listStyle(ListStyleType.None).margin(0.px).padding(0.px) }
         manga {
             Modifier
                 .backgroundColor(Palette.Surface.value())

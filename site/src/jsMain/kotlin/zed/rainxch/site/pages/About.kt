@@ -21,6 +21,7 @@ import zed.rainxch.core.presentation.utils.label
 import zed.rainxch.site.components.ButtonSize
 import zed.rainxch.site.components.ContentWidthStyle
 import zed.rainxch.site.components.ExternalLink
+import zed.rainxch.site.components.HoverVeilStyle
 import zed.rainxch.site.components.KomiIcon
 import zed.rainxch.site.components.KomiLinkButton
 import zed.rainxch.site.components.KomiText
@@ -158,7 +159,7 @@ private fun SocialTile(
     icon: IconData,
     url: String,
 ) {
-    ExternalLink(url, SocialTileStyle.toModifier().then(RippleStyle.toModifier())) {
+    ExternalLink(url, SocialTileStyle.toModifier().then(RippleStyle.toModifier()).then(HoverVeilStyle.toModifier())) {
         Div(IconTileStyle.toModifier().size(36.px).backgroundColor(Palette.Primary.value().faded(22)).toAttrs()) { KomiIcon(icon, size = 20.px) }
         KomiText(label, Modifier.maxWidth(100.percent), TextRole.LabelSmall, Palette.OnSurface.value(), maxLines = 1, ellipsis = true)
     }

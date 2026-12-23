@@ -15,6 +15,9 @@ import zed.rainxch.site.theme.manga
 
 /** The height of a compact bar with its line. */
 private const val MANGA_BAR = 57
+
+/** The bar of a screen without actions, whose title is not compact. */
+private const val MANGA_LARGE_BAR = 65
 private const val CLASSIC_BAR = 64
 
 val UnderBarStyle =
@@ -40,4 +43,5 @@ val UnderBarHeightStyle =
     CssStyle {
         base { Modifier.minHeight(100.vh - CLASSIC_BAR.px) }
         manga { Modifier.minHeight(100.vh - MANGA_BAR.px) }
+        manga(".large-bar") { Modifier.minHeight(100.vh - MANGA_LARGE_BAR.px) }
     }

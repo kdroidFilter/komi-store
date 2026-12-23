@@ -63,7 +63,7 @@ fun HiddenPage() {
         when {
             state.isLoading -> Div(CenteredStyle.toModifier().then(UnderBarHeightStyle.toModifier()).toAttrs()) { LoadingIndicator() }
             state.items.isEmpty() ->
-                Div(CenteredStyle.toModifier().then(UnderBarHeightStyle.toModifier()).gap(8.px).padding(leftRight = 32.px).toAttrs()) {
+                Div(CenteredStyle.toModifier().then(UnderBarHeightStyle.toModifier()).classNames("large-bar").gap(8.px).padding(leftRight = 32.px).toAttrs()) {
                     KomiText(stringResource(Texts.hidden_repositories_empty_title), role = TextRole.SectionTitle, tag = "h2")
                     KomiText(
                         stringResource(Texts.hidden_repositories_empty_description),

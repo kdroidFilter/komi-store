@@ -4,8 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import com.varabyte.kobweb.compose.css.AlignItems
+import com.varabyte.kobweb.compose.css.CSSLengthNumericValue
 import com.varabyte.kobweb.compose.css.JustifyItems
 import com.varabyte.kobweb.compose.css.PointerEvents
+import com.varabyte.kobweb.compose.css.StyleVariable
 import com.varabyte.kobweb.compose.dom.ref
 import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.modifiers.*
@@ -133,6 +135,9 @@ private fun HTMLElement.followScroll(): () -> Unit {
     }
 }
 
+private val CookieContainer by StyleVariable<CSSColorValue>()
+private val CookieContent by StyleVariable<CSSColorValue>()
+
 /** `KomiCookieButton`: it dips under the finger, rounds into a circle and turns its icon. */
 val CookieStyle =
     CssStyle {
@@ -144,6 +149,8 @@ val CookieStyle =
                 .placeItems(AlignItems.Center, JustifyItems.Center)
                 .size(56.px)
                 .outline(0.px)
+                .backgroundColor(CookieContainer.value())
+                .color(CookieContent.value())
                 .styleModifier { property("clip-path", Shapes.COOKIE_9) }
                 .transition(*Motion.Bouncy.on("clip-path"))
         }
@@ -162,8 +169,8 @@ fun CookieButton(
     content: CSSColorValue = Palette.OnSurface.value(),
 ) {
     Tooltip(label) {
-        Div(CookieStyle.toModifier().toAttrs()) {
-            PlainButton(onClick, Modifier.backgroundColor(container).color(content).ariaLabel(label)) { KomiIcon(icon) }
+        Div(CookieStyle.toModifier().setVariable(CookieContainer, container).setVariable(CookieContent, content).toAttrs()) {
+            PlainButton(onClick, Modifier.ariaLabel(label)) { KomiIcon(icon) }
         }
     }
 }

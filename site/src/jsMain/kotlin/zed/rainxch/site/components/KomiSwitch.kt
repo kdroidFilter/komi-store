@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import com.varabyte.kobweb.compose.css.PointerEvents
 import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.attrsModifier
+import com.varabyte.kobweb.compose.ui.graphics.Colors
 import com.varabyte.kobweb.compose.ui.modifiers.*
 import com.varabyte.kobweb.compose.ui.styleModifier
 import com.varabyte.kobweb.silk.style.CssLayer
@@ -14,6 +15,7 @@ import zed.rainxch.core.presentation.utils.label
 import zed.rainxch.site.theme.Motion
 import zed.rainxch.site.theme.Palette
 import zed.rainxch.site.theme.classic
+import zed.rainxch.site.theme.faded
 import zed.rainxch.site.theme.manga
 import zed.rainxch.site.theme.on
 
@@ -73,6 +75,10 @@ val SwitchStyle =
         }
         classic(":not(:disabled):active::before") { Modifier.scale(1.167) }
         classic(":disabled") { Modifier.opacity(0.38) }
+        classic("[aria-checked=true]:disabled") {
+            Modifier.opacity(1).border { color(Colors.Transparent) }.backgroundColor(Palette.OnSurface.value().faded(12))
+        }
+        classic("[aria-checked=true]:disabled::before") { Modifier.backgroundColor(Palette.Surface.value()) }
     }
 
 /** `KomiSwitch`. [label] is for the screen readers: the text is beside it. */
